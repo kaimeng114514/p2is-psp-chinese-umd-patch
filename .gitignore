@@ -1,0 +1,23 @@
+# ---- game data: never commit ----
+*.iso
+*.cso
+*.cpk
+*.bin
+*.PBP
+*.DAT
+extract/
+cpk/
+iso/
+out/
+
+# ---- local scratch ----
+*.log
+p2cn.log
+tmp/
+*.tmp
+
+# ---- build products we do not want to version (keep build/*.prx) ----
+!build/*.prx
+*.o
+*.elf
+*.elf_stripped
