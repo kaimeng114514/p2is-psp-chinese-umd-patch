@@ -3,8 +3,12 @@
 > 目标：让 **正版日版 UMD**（ULJM-05759）在读取光盘启动游戏的同时，显示中文汉化内容。
 > 汉化内容来源：民间"完成版"汉化 ISO（基于日服下载版 NPJH50329 制作）。
 >
-> **状态：未完成（2026-12）**。数据面（把光盘数据换成记忆棒数据）已找到正确的拦截层并验证钩子生效，
-> 但卡在 PSP 的 I/O 重入限制上；代码面（把汉化版塞进 EBOOT 的字库注入）方案已完全逆向清楚，尚未实现。
+> **状态：数据面判定受阻（2026-12，23 次真机测试）**。
+> 已找到正确的拦截层（`isofs` 文件系统驱动）并验证能拿到真实文件名和打开记忆棒文件，
+> 但 PSP 的 I/O 子系统**不允许在设备驱动回调里重入 IoFileMgr**（死锁或状态损坏），
+> 而绕过 IoFileMgr 直调记忆棒驱动又需要复现内核的挂载状态。
+> 详见 [docs/06-isofs-stage-and-conclusion.md](docs/06-isofs-stage-and-conclusion.md)。
+> 代码面（EBOOT 字库注入）方案已完全逆向清楚，尚未实现。
 
 ## 一句话结论
 
@@ -21,6 +25,7 @@ docs/
   03-experiment-log.md          v1 → v21 插件实验全记录（含关键日志）
   04-eboot-injection-plan.md    字库注入的实现方案
   05-build-environment.md       没有 devkitPro 时如何构建 PSP kernel PRX
+  06-isofs-stage-and-conclusion.md  isofs 阶段（v22–v26）实验与最终结论
 plugin/
   sources/                     插件的 C 源码（按版本编号）
   imports/                     导入桩（SystemCtrlForKernel / IoFileMgrForKernel / UtilsForKernel）
