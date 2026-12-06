@@ -3,18 +3,17 @@
 > 目标：让 **正版日版 UMD**（ULJM-05759）在读取光盘启动游戏的同时，显示中文汉化内容。
 > 汉化内容来源：民间"完成版"汉化 ISO（基于日服下载版 NPJH50329 制作）。
 >
-> **状态：数据面判定受阻（2026-12，23 次真机测试）**。
-> 已找到正确的拦截层（`isofs` 文件系统驱动）并验证能拿到真实文件名和打开记忆棒文件，
-> 但 PSP 的 I/O 子系统**不允许在设备驱动回调里重入 IoFileMgr**（死锁或状态损坏），
-> 而绕过 IoFileMgr 直调记忆棒驱动又需要复现内核的挂载状态。
-> 详见 [docs/06-isofs-stage-and-conclusion.md](docs/06-isofs-stage-and-conclusion.md)。
-> 代码面（EBOOT 字库注入）方案已完全逆向清楚，尚未实现。
+> **状态：UMD 直读汉化已在真机打通（2026-12，v53 + 手动补桩），中文已能显示**。
+> 当前只剩两件事：插件自动补桩、台词错位的成因（已排除 CPK 文件顺序，收敛到
+> 文本编码/字库链路）。详见 [docs/14-umd-redirect-success.md](docs/14-umd-redirect-success.md)
+> 与 [docs/15-umd-codetable-investigation.md](docs/15-umd-codetable-investigation.md)。
 
 ## 一句话结论
 
 这个汉化补丁**不是纯数据补丁**。它除了替换 242 MB 的 `P2PT_ALL.cpk`，还往 EBOOT 里加了
-4 个节（自定义中文字库 + 渲染器 + 码表，约 49 KB）和一条跳转指令。
+4 个节（自定义中文字库 + 字体加载钩子 + 文本签名，约 49 KB）和一条跳转指令。
 所以 UMD 直读必须同时解决 **数据重定向** 和 **运行时代码注入** 两件事。
+（`docs/15` 修正：`.p2linda.rodata` 那 14.6 KB 不是码表，是台词文本签名。）
 
 ## 目录
 
@@ -26,12 +25,22 @@ docs/
   04-eboot-injection-plan.md    字库注入的实现方案
   05-build-environment.md       没有 devkitPro 时如何构建 PSP kernel PRX
   06-isofs-stage-and-conclusion.md  isofs 阶段（v22–v26）实验与最终结论
+  07-import-stub-hooking.md     导入桩钩子方案
+  08-ark4-stage-and-final-verdict.md  ARK-4 阶段与 syscall 派发判定
+  09-retail-vs-cn-eboot.md      零售版 vs CN 版 EBOOT 逐点对比
+  10-cn-patch-algorithm.md      汉化补丁算法说明书（p2linda/qfont 拆解）
+  11-user-mode-trampoline.md    用户态跳板实现
+  12-retail-function-search.md  零售版函数搜索记录
+  13-psplink-setup.md           PSPLINK 真机调试环境
+  14-umd-redirect-success.md    UMD 直读汉化成功（数据面）
+  15-umd-codetable-investigation.md  码表定位（一）：CPK 复核与“错位”收敛
 plugin/
   sources/                     插件的 C 源码（按版本编号）
   imports/                     导入桩（SystemCtrlForKernel / IoFileMgrForKernel / UtilsForKernel）
   build.sh                     构建脚本
 build/                         已编译的 PRX（我们自己的代码）
 tools/                         逆向/分析用 Python 脚本
+  cpk_toc.py                   CPK/@UTF 解析 + 无头 CRILAYLA 解压（修正版）
 ```
 
 ## 已确认的事实
