@@ -34,6 +34,7 @@ docs/
   13-psplink-setup.md           PSPLINK 真机调试环境
   14-umd-redirect-success.md    UMD 直读汉化成功（数据面）
   15-umd-codetable-investigation.md  码表定位（一）：CPK 复核与“错位”收敛
+  16-static-analysis-final.md   静态分析收尾：钩子语义、码表本体与实机测试清单
 plugin/
   sources/                     插件的 C 源码（按版本编号）
   imports/                     导入桩（SystemCtrlForKernel / IoFileMgrForKernel / UtilsForKernel）
