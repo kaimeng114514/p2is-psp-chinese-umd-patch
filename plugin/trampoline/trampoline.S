@@ -1,14 +1,16 @@
 /*
- * P2CN user-mode trampoline for sceIoOpen redirection.
+ * P2CN user-mode trampoline (v2, instrumented).
  *
- * The kernel plugin copies this blob into USER memory, patches the two
- * lui/ori immediate pairs with the absolute addresses of the path string and
- * of the saved original stub, then rewrites the game module's sceIoOpen import
- * stub to "j trampoline".
+ * Installed into USER memory by the kernel plugin.  The game module's
+ * sceIoOpen import stub is rewritten to "j trampoline".
  *
- * Register usage: only t0-t3 and t9 are touched (all caller-saved), so a0/a1/a2
- * arrive intact and the original call still works.  No stack is used and ra is
- * never modified, so the trampoline can tail-jump straight into the saved stub.
+ * Instrumentation (all in the same user block, patched at install time):
+ *   calls_cnt   - incremented on every entry
+ *   redir_cnt   - incremented when the path matched and was replaced
+ *   last_path   - first 63 bytes of the incoming path (for the log)
+ *
+ * Register budget: t0-t9 only (all caller-saved).  a0/a1/a2 stay intact, ra is
+ * never touched, no stack is used.
  */
 
 	.set	noreorder
@@ -17,15 +19,43 @@
 	.text
 	.globl	tramp_start
 tramp_start:
+	/* --- patched immediates (absolute addresses) --- */
+	lui	$t0, 0x0000		/*  0: hi(cn_path)   */
+	ori	$t0, $t0, 0x0000	/*  4: lo(cn_path)   */
+	lui	$t9, 0x0000		/*  8: hi(orig_stub) */
+	ori	$t9, $t9, 0x0000	/* 12: lo(orig_stub) */
+	lui	$t4, 0x0000		/* 16: hi(calls)     */
+	ori	$t4, $t4, 0x0000	/* 20: lo(calls)     */
+	lui	$t6, 0x0000		/* 24: hi(last_path) */
+	ori	$t6, $t6, 0x0000	/* 28: lo(last_path) */
+	lui	$t8, 0x0000		/* 32: hi(redir)     */
+	ori	$t8, $t8, 0x0000	/* 36: lo(redir)     */
 
-	/* --- patched at install time --- */
-	lui	$t0, 0x0000		/* hi(cn_path)  */
-	ori	$t0, $t0, 0x0000	/* lo(cn_path)  */
-	lui	$t9, 0x0000		/* hi(orig_stub)*/
-	ori	$t9, $t9, 0x0000	/* lo(orig_stub)*/
+	lw	$t5, 0($t4)
+	addiu	$t5, $t5, 1
+	sw	$t5, 0($t4)
 
-	move	$t1, $a0		/* scan pointer */
+	beq	$a0, $zero, call_orig	/* defensive: never deref NULL */
+	nop
 
+	/* copy up to 63 bytes of the path */
+	move	$t5, $a0
+	li	$t7, 63
+copy:
+	lbu	$t3, 0($t5)
+	sb	$t3, 0($t6)
+	beq	$zero, $t3, copy_done
+	nop
+	addiu	$t5, $t5, 1
+	addiu	$t6, $t6, 1
+	addiu	$t7, $t7, -1
+	bne	$zero, $t7, copy
+	nop
+	sb	$zero, 0($t6)
+copy_done:
+
+	/* scan for "P2PT_ALL" */
+	move	$t1, $a0
 find:
 	lbu	$t2, 0($t1)
 	beq	$zero, $t2, call_orig
@@ -63,7 +93,10 @@ find:
 	bne	$t2, $t3, find_next
 	nop
 
-	move	$a0, $t0		/* swap in the memory-stick path */
+	lw	$t5, 0($t8)
+	addiu	$t5, $t5, 1
+	sw	$t5, 0($t8)
+	move	$a0, $t0
 	b	call_orig
 	nop
 
@@ -73,7 +106,7 @@ find_next:
 	nop
 
 call_orig:
-	jr	$t9			/* tail-jump into the saved original stub */
+	jr	$t9
 	nop
 
 	.globl	tramp_end
