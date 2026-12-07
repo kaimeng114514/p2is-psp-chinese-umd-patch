@@ -262,3 +262,16 @@ CN 第 35..46 页 = UMD 第 31..42 页（完全相同），另有 3 个前置小
 - 日志读取：`loadmem <addr> ms0:/P2CN/p2cn.log` + `memdump`。
 - CPK 变体：`p2umd/cpk/P2PT_ALL_cn.cpk`（原版）、`_v1/_v2/_v3/_v4`、`umd_P2PT_ALL.cpk`（零售 dump）。
 - 字库：`p2umd/work/{umd,cn}_syscg.bin`、`v3_syscg.bin`。
+
+### 3.8 v70 移植实现与崩溃（2026-12-07）
+
+实现：p2umd/plugin/main_v70.c + qfont_blob.h（34,384 B，由 uild_qfont_blob.py 生成）：
+- 块布局： x000 .qfont.text 代码（0x4F0）→  x4F0 13 项调用点表 →  x550 MIG 页（0x8100）；
+- 开机时按模块基址回填：6 处绝对跳转（jal 0x6C24/0x6CD4/0xDA9C、j 0x8F74、j 0x3793D4）、
+  13 项槽位（base+slot）、13 个调用点改为 jal 钩子；
+- 与 v69 的路径字符串补丁合并。
+
+结果：**启动游戏时 PSP 自动关机**（崩溃）。已回退 v69，机器正常。
+崩溃候选原因：调用点 VMA（slot-8）、jal/j 重定位、块分配时机、第二入口 0x3793D4。
+
+下次：先做"只注入块、不改调用点"的干跑版本验证块安全，再逐步启用补丁。
