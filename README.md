@@ -6,21 +6,6 @@
 > 实现方式：6.60 PRO CFW 内核插件（`pspsys` 启动回调）在游戏进入前改写
 > 数据字符串与少量代码/数据，使游戏从记忆棒读取汉化版 CPK 并套用汉化文本表。
 
-## 📦 发布版（Release）
-
-**版本 1.0** — 全中文、房间与地图帮助均正常：见 [`release/v1.0`](release/v1.0/README.md)
-
-| 内容 | 文件 |
-|---|---|
-| 汉化插件 1.0 | [`release/v1.0/p2cn.prx`](release/v1.0/p2cn.prx) |
-| 启用配置 | [`release/v1.0/GAME.TXT`](release/v1.0/GAME.TXT) |
-| 安装说明 | [`release/v1.0/使用说明.txt`](release/v1.0/使用说明.txt) |
-| 校验值 | [`release/v1.0/SHA256SUMS.txt`](release/v1.0/SHA256SUMS.txt) |
-
-汉化数据包 `P2PT_ALL.CPK`（253,613,232 B）超出 GitHub 单文件限制，未入库；
-可从汉化 ISO 用 [`tools/extract_cn_cpk.py`](tools/extract_cn_cpk.py) 提取
-（偏移 `0x42DB7800`，SHA256 `490d6c…`，详见发布版说明）。
-
 ## 当前状态（2026-12-08）
 
 | 内容 | 状态 |
