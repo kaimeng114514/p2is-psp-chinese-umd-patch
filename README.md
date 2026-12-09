@@ -16,18 +16,18 @@
 | 鉴赏室 | ✅ 全部中文 |
 | 读档 / 存档对话框 | ✅ 中文（v135 起） |
 | 取名确认框「はい/いいえ」 | ✅ 中文「是/否」（v157/v158） |
-| 地图界面「帮助」 | ❌ 点击即卡死（已定位到 `.data` 文本表移植，修复中） |
+| 教室 / 中庭 / 楼层切换 | ✅ 正常（v165 起） |
+| 地图界面「帮助」 | ✅ 全中文、不卡（v169） |
 
-**推荐版本**：`plugin/p2cn_v158.prx`（383,526 B）。
-选框修复的 FF03 版：`plugin/p2cn_v157.prx`。回退版：`plugin/p2cn_v149.prx`（无选框修复）。
-最小版：`plugin/p2cn_v69.prx`。
+**推荐版本**：`plugin/p2cn_v169.prx`（387,966 B，全部界面中文）。
+历史版本：`v167`（图例差一词）、`v158`（选框已修）、`v149`（无选框修复）、`v69`（最小版）。
 完整版本表见 [`docs/20-version-index.md`](docs/20-version-index.md)。
 
 记忆棒布局：
 
 ```
 ms0:/P2CN/P2PT_ALL.CPK        原始 CN CPK（253,613,232 B，页序不重排）
-ms0:/SEPLUGINS/p2cn.prx       v158
+ms0:/SEPLUGINS/p2cn.prx       v169
 ms0:/SEPLUGINS/GAME.TXT       ms0:/seplugins/p2cn.prx 1
 ```
 
