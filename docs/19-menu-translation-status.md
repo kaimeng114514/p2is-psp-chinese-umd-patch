@@ -1139,3 +1139,49 @@ v169  + 图例字符串精确修正 240 B       → 图例全中文（最终）
 
 若换到 ARK-4 或其它 CFW，内核钩子（`sceIoRead` 拦截 + fd 映射）可能可行，
 届时可重试本方案。汉化动画文件已提取在 `p2umd/work/cn_movies/`（19 个，288 MB）。
+
+## 39. 动画替换：网络方案调研与 PRO-B10 限制（2026-12-10）
+
+### 网络调研：存在成熟方案，但不兼容本机 CFW
+
+**`umd-livepatch`**（TheSola10，GPLv2，<https://git.tilde.town/thesola10/umd-livepatch>）
+是专门"给实体 UMD 打运行时补丁"的内核模块：
+
+```c
+umdDriver = sctrlHENFindDriver("umd");
+reserveUmdFuncs = *umdDriver->funcs;
+umdDriver->funcs->IoDevctl = patched_IoDevctl;   /* 拦截光盘读命令 */
+umdDriver->funcs->IoOp ....
+```
+
+它拦截 `IoDevctl` 的 `READ_GENERAL(0x01E380C0)/READ_SECTORS(0x01F200A1)/READ_CACHE(0x01F200A2)`，
+用 `lp_UmdLba{lba_top,lba_size,...}` 换算光盘偏移，再用记忆棒上的差分数据替换返回内容——
+**正是"替换动画"需要的技术**。
+
+但它的构建依赖 **ARK 的 `libpspsystemctrl_kernel`**（`sctrlHENFindDriver` → `GetDevice`）。
+
+### 为什么 PRO-B10 上不行（逐项实测）
+
+| 入口 | 结果 |
+|---|---|
+| 导入 `sctrlHENFindDriver`(0xB27DB908) | 插件**加载失败**（游戏变日文，无插件） |
+| `sctrlHENFindFunction("sceIOFileManager","IoFileMgrForKernel",0x109F50BC)` | 恒返回 `0x8002013A` |
+| `sceKernelFindModuleByName("sceIOFileManager")`（Kernel_Library） | 同样 `0x8002013A`（设 K1=0 也一样） |
+| 插件内核态读 `0x80052ED0`（导入桩跳转目标） | **启动黑屏**（内核内存不可读） |
+| 解析游戏 `.lib.stub` 表（`0x08B9661C`，size 0x2E4） | 得到 `stub_table=0x08B95C74`，但表内是 `jr $ra`/`syscall` 混排，与标准布局不同 |
+
+对应实验版本：v174（游戏模块桩）、v175–v177（内核 `sceIoOpen`）、v178–v179（桩探测/内核读）、
+v180–v183（`sctrlHENFindDriver`/`FindModuleByName`/K1 探测）。
+
+### 备选方案（用户暂不采用）
+
+升级 **PRO-C2**（同属 PRO 家族，6.60 支持，源码中确有
+`struct IOFileMgrPatch { u32 sctrlHENFindDriver; }`）后可复用 `umd-livepatch` 方案。
+安装包来源（`hz86/procfw-chn` release `PRO-C2.CHN.7z`）目前**无法下载**（GitHub Release CDN 被墙）；
+archive.org 亦不可达。升级为备选方案，暂缓。
+
+### 汉化动画文件（已提取，可直接用于替换方案）
+
+`ms0:/P2CN/movie/F0141.pmf ... F0159.pmf`（19 个，共 288 MB）。
+汉化组**重编码了视频并在画面内烧录中文字幕**（ffmpeg 抽帧确认，例：
+「因为我知道信念与勇气 / 会支撑我继续前行」），文件尺寸与 UMD 完全一致。
