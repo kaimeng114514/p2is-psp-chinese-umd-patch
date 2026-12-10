@@ -22,16 +22,6 @@
 
 包内：`p2cn.prx`（插件）、`P2PT_ALL.CPK`（汉化数据包）、`GAME.TXT`、`使用说明.txt`、`SHA256SUMS.txt`
 
-## 🖼️ 效果截图
-
-| 取名界面（是/否） | 鉴赏室 |
-|---|---|
-| ![取名界面：姓名确认框显示 是/否](docs/img-name-entry.png) | ![鉴赏室中文](docs/img-gallery.png) |
-
-| 读档对话框 | 地图帮助图例 |
-|---|---|
-| ![读档对话框中文](docs/img-load.png) | ![地图帮助图例全中文](docs/img-help.png) |
-
 ## ✨ 汉化范围
 
 | 内容 | 状态 |
