@@ -10,6 +10,9 @@
 
 [![Release](https://img.shields.io/github/v/release/kaimeng114514/p2is-psp-chinese-umd-patch)](https://github.com/kaimeng114514/p2is-psp-chinese-umd-patch/releases)
 [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Pages](https://img.shields.io/badge/%E4%B8%BB%E9%A1%B5-Pages-orange)](https://kaimeng114514.github.io/p2is-psp-chinese-umd-patch/)
+
+> 项目主页（含截图与安装步骤）：<https://kaimeng114514.github.io/p2is-psp-chinese-umd-patch/>
 
 ## 📥 下载
 
