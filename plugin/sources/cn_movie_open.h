@@ -1,0 +1,46 @@
+#ifndef P2CN_MOVIE_OPEN_H
+#define P2CN_MOVIE_OPEN_H
+#define CN_MOVIE_N 19
+static const unsigned int cn_movie_size[CN_MOVIE_N] = {
+	0x6A1800u,
+	0x6EA000u,
+	0x4D1800u,
+	0x4D8000u,
+	0xF6F800u,
+	0x91A800u,
+	0x15E7800u,
+	0x4CE000u,
+	0x251F000u,
+	0x920800u,
+	0xB2A000u,
+	0x184C800u,
+	0xA43000u,
+	0x266800u,
+	0x2AD1800u,
+	0x325C800u,
+	0xBC8800u,
+	0x7D3000u,
+	0x6A7800u,
+};
+static const char *cn_movie_name[CN_MOVIE_N] = {
+	"F0146.pmf",
+	"F0147.pmf",
+	"F0148.pmf",
+	"F0149.pmf",
+	"F0150.pmf",
+	"F0151.pmf",
+	"F0152.pmf",
+	"F0153.pmf",
+	"F0154.pmf",
+	"F0155.pmf",
+	"F0156.pmf",
+	"F0157.pmf",
+	"F0158.pmf",
+	"F0159.pmf",
+	"F0141.pmf",
+	"F0142.pmf",
+	"F0143.pmf",
+	"F0144.pmf",
+	"F0145.pmf",
+};
+#endif

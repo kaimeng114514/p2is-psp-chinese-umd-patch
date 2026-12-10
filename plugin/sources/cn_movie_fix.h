@@ -1,0 +1,46 @@
+#ifndef P2CN_MOVIE_FIX_H
+#define P2CN_MOVIE_FIX_H
+#define CN_MOVIE_COUNT 19
+static const unsigned int cn_movie_vma[CN_MOVIE_COUNT] = {
+	0x40FADCu,
+	0x40FB2Cu,
+	0x40FB7Cu,
+	0x40FBCCu,
+	0x40FC1Cu,
+	0x40FC6Cu,
+	0x40FCBCu,
+	0x40FD0Cu,
+	0x40FD5Cu,
+	0x40FDACu,
+	0x40FDFCu,
+	0x40FE4Cu,
+	0x40FE9Cu,
+	0x40FEECu,
+	0x40FF3Cu,
+	0x40FF8Cu,
+	0x40FFDCu,
+	0x41002Cu,
+	0x41007Cu,
+};
+static const char *cn_movie_path[CN_MOVIE_COUNT] = {
+	"ms0:/P2CN/movie/F0146.pmf",
+	"ms0:/P2CN/movie/F0147.pmf",
+	"ms0:/P2CN/movie/F0148.pmf",
+	"ms0:/P2CN/movie/F0149.pmf",
+	"ms0:/P2CN/movie/F0150.pmf",
+	"ms0:/P2CN/movie/F0151.pmf",
+	"ms0:/P2CN/movie/F0152.pmf",
+	"ms0:/P2CN/movie/F0153.pmf",
+	"ms0:/P2CN/movie/F0154.pmf",
+	"ms0:/P2CN/movie/F0155.pmf",
+	"ms0:/P2CN/movie/F0156.pmf",
+	"ms0:/P2CN/movie/F0157.pmf",
+	"ms0:/P2CN/movie/F0158.pmf",
+	"ms0:/P2CN/movie/F0159.pmf",
+	"ms0:/P2CN/movie/F0141.pmf",
+	"ms0:/P2CN/movie/F0142.pmf",
+	"ms0:/P2CN/movie/F0143.pmf",
+	"ms0:/P2CN/movie/F0144.pmf",
+	"ms0:/P2CN/movie/F0145.pmf",
+};
+#endif
