@@ -1414,3 +1414,36 @@ frame_mbs_only_flag      = 1
    - 方案 B：通过驱动钩子从光盘导出 JP 原版动画，用其音频流；
 3. 封装：PMF = 0x800 字节 PSMF 头 + MPEG-PS 流，头部字段按新流大小修正；
 4. 下发：已实现（`funcs[20] = IoDevctl` 钩子，从 `ms0:/P2CN/movie/` 供给数据）。
+
+## 45. CAVLC 转码实验（第一条路线验证，2026-12-10）
+
+### 已完成
+
+1. **确认 CN 动画为 CABAC**（§44），实机不可解码；
+2. 用 ffmpeg 将 F0141 视频转码为 **Baseline/CAVLC**：
+   ```
+   ffmpeg -i F0141.pmf -map 0:v:0 -c:v libx264 -profile:v main -level 2.1 \
+          -pix_fmt yuv420p -x264-params cabac=0:ref=1:bframes=0:8x8dct=0:weightp=0 \
+          -b:v 3000k -maxrate 3200k -bufsize 2000k -r 30000/1001 -an out.h264
+   ```
+   结果：`profile_idc=66, level=2.1, entropy_coding_mode_flag=0` ✓ PSP 可解码；
+   `out.h264` = 33,773,698 字节；
+3. ffmpeg 可把 H.264 以 `-f mpeg` 封装成 MPEG-PS（33,933,312 字节）；
+4. 组装 PMF：原 0x800 头 + 新 PS 流，头部 `streamSize`（偏移 0x0C，**大端**）更新为新流长度，
+   补齐到原文件大小 44,898,304 字节 → `work/cavlc/F0141_new.pmf`。
+
+### 实测结果：仍被跳过
+
+替换到 `ms0:/P2CN/movie/F0141.pmf` 后，实机播放仍跳过。可能原因：
+
+1. **缺少音频流**：PMF 为 MPEG-PS，音频在私有流 `0xBD`（ATRAC3+）；本次转码只含视频（`0xE0`）。
+   PMF 头（非零字段在 0x00–0x15 与 0x53–0xA1）可能记录音频信息，缺失音频会导致播放器初始化失败；
+2. ffmpeg 的 MPEG-PS 封装（PES/时间戳/包结构）未必符合 PSP 的 PSMF 要求。
+
+### 下一步（下一轮）
+
+1. **导出 JP 原版动画**做对照（v215 已写好：驱动钩子命中动画 LBA 时把光盘数据写入
+   `ms0:/P2CN/jp/Fxxxx.pmf`）——首次尝试 `sceIoWrite` 返回 -1（写入打开在播放上下文被拒），
+   需要调整：改为在插件启动时预创建文件、或用 `sceIoOpen` 的写模式 + 预先 ftruncate；
+2. 用 JP 动画提取 ATRAC3+ 音频包，与 CAVLC 视频重新封装成完整 PMF；
+3. 或者改用「保留原 PS 包序、仅替换视频 ES」的字节级重封装方案。
