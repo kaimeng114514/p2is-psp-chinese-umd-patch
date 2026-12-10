@@ -1277,3 +1277,28 @@ stubp+8k+4: 0008xxxx   syscall <n>
 
 因此"替换动画文件"在 B10 + 正版 UMD 上**不可实现**。
 保留 **v169** 为发布版；升级 PRO-C2（`sctrlHENFindDriver` + `umd-livepatch` 方案）是唯一技术出路。
+
+## 42. 动态调试验证（psplink 断点，2026-12-10）
+
+### 方法
+
+psplink 支持 `bpset addr [opts]` / `exprint` / `exresume`。在游戏运行时下断点：
+
+| 断点地址 | 位置 | 结果 |
+|---|---|---|
+| `0x08B95C80` | `sceIoDevctl` syscall | 片头动画正常播放、**未中断** |
+| `0x08B96028` | `sceDisplay` syscall（每帧必调） | 同样**未中断** |
+
+### 结论
+
+1. **动画读取不经过 devctl**（此前 v184/v185 的黑屏是启动阶段 devctl 被破坏导致，属误判）；
+2. psplink 的软件断点在该环境**实际不生效**（连每帧必调函数都不中断），
+   因此**无法做动态调用现场分析**；
+3. 结合 §41：游戏真正的动画读取入口既不是文件读接口、也不是 devctl，
+   在本环境下已无可用观测/挂接点。
+
+### 状态
+
+- 卡上恢复 **v169**（发布版）；
+- B10 下"替换动画文件"确认不可实现；
+- 唯一技术出路仍是升级到带 `sctrlHENFindDriver` 的 CFW（PRO-C2），配合 `umd-livepatch` 方案。
