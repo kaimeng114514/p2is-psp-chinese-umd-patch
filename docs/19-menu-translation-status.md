@@ -1370,3 +1370,47 @@ p_fn_open = 0x88052ED0      ; sctrlHENFindFunction(...)  ✓
 - 最小实验：只替换**前 2KB 头部**，看是否仍被跳过 → 判断问题在头部还是数据流；
 - 对比：把替换后的缓冲（outdata 内容）与 ms0 文件逐字节比对，确认写入未被后续流程覆盖；
 - 若确认驱动返回后还有拷贝层，则改为在 `IoRead`/`IoOpen`（`funcs[2]/funcs[4]`）层面处理。
+
+## 44. 根本原因确认：汉化组动画使用 CABAC，PSP 实机无法解码（2026-12-10）
+
+### 决定性证据
+
+对 CN 汉化 ISO 提取的动画做 H.264 SPS 解析（`ffmpeg -bsf:v trace_headers`）：
+
+```
+profile_idc              = 77 (Main)
+level_idc                = 21 (2.1)
+entropy_coding_mode_flag = 1   ← CABAC
+frame_mbs_only_flag      = 1
+```
+
+抽查 F0141 / F0146 / F0152 **全部为 `entropy_coding_mode_flag = 1`（CABAC）**。
+
+### 含义
+
+- **PSP 的硬件 MPEG 解码器（Media Engine）只支持 CAVLC**，不支持 CABAC；
+- 因此汉化组重制的动画**在真实 PSP 上无法解码**（PPSSPP 等软件解码器可以）；
+- 这解释了全部实验现象：
+  - 头部替换：可播放（JP 头部 = CN 头部，完全相同）；
+  - 视频数据替换（CN）：播放器拒播/跳过 —— 因为 CABAC 流实机解不了；
+  - 垃圾数据替换：同样跳过 —— 说明写入确实被使用；
+  - 直接使用汉化 ISO 在实机游玩，动画同样会跳过。
+
+### 附带确认
+
+- JP 与 CN 的 PMF 头部**完全相同**（`PSMF0015`，stream offset 0x800，size 0x2AD1000）；
+- CN 文件提取正确（CN ISO LBA 0x76C60 原始字节与提取文件一致）；
+- `lp_UmdLba` 字段实测：`lba_top=0x76C60, lba_size=0x20, byte_size_total=0x10000`，
+  与我们的偏移公式一致（`0x76C60*2048 = 0x3B630000`）。
+
+### 可行方案（下一阶段）
+
+把 CN 动画**转码为 PSP 兼容的 CAVLC**，再通过已打通的 UMD 驱动钩子提供：
+
+1. 视频：ffmpeg 重编码为 H.264 Main + CAVLC（`-x264-params cabac=0`），保持 480×272 / 29.97fps，
+   画面内烧录的中文字幕会保留；
+2. 音频：PMF 音频为 ATRAC3/ATRAC3+，ffmpeg 无法编码，需要：
+   - 方案 A：解析原 PMF 的 ATRAC3 私有流并自行重新封装 MPEG-PS；
+   - 方案 B：通过驱动钩子从光盘导出 JP 原版动画，用其音频流；
+3. 封装：PMF = 0x800 字节 PSMF 头 + MPEG-PS 流，头部字段按新流大小修正；
+4. 下发：已实现（`funcs[20] = IoDevctl` 钩子，从 `ms0:/P2CN/movie/` 供给数据）。
