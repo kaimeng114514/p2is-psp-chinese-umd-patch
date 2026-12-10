@@ -1536,3 +1536,51 @@ pid 0xBB/0xBF 系统头/私有流 很小
 3. 若编码细节难以复刻，可考虑：
    - 用其它 PSP 兼容编码器（如 Sony 的 PSMF 工具链）；
    - 或回退到"画面叠加字幕"方案（JP 视频 + 我们绘制的字幕）。
+
+## 48. 静态 bitstream 分析：JP 与重编码流的 SPS/PPS 差异（2026-12-11）
+
+### 工具
+
+自写 H.264 SPS/PPS 解析器（`plugin/sources/parse_sps.py`），
+配合 `ffmpeg -bsf:v trace_headers` 交叉验证。
+
+### 对比结果（JP 原版 vs 我们的 x264 重编码）
+
+| SPS 字段 | JP | 我们（初版） | 我们（对齐后） |
+|---|---|---|---|
+| profile_idc | 77 Main | 77 | 77 |
+| level_idc | 21 | 21 | 21 |
+| constraint_flags | 0x40 | 0x40 | 0x40 |
+| log2_max_frame_num_minus4 | 2 | 0 | 0 |
+| pic_order_cnt_type | 2 | 2 | 2 |
+| max_num_ref_frames | 1 | 1 | 1 |
+| direct_8x8_inference_flag | 0 | 1 | 1 |
+| overscan_info_present | 1 | 0 | 1 |
+| fixed_frame_rate_flag | 1 | 0 | 0 |
+| nal_hrd_present / vcl_hrd_present | 1 / 1 | 0 / 0 | **1 / 1** |
+| num_units_in_tick / time_scale | 4004 / 240000 | 1001 / 60000 | 1001 / 60000 |
+| PPS chroma_qp_index_offset | 0 | -2 | -2 |
+
+### NAL 构成对比
+
+| NAL 类型 | JP | 我们（加 AUD 后） |
+|---|---|---|
+| AUD(9) | 2880 | 2880 ✓ |
+| IDR(5) | 226 | 174 |
+| slice(1) | 2654 | 2706 |
+| SPS(7)/PPS(8) | 64/72 | 174/174 |
+
+### 结论
+
+- 核心解码参数（profile/level/ref/poc/CABAC）已与 JP 一致；
+- 剩余差异（frame_num 位宽、direct_8x8、fixed_frame_rate、chroma_qp_offset）
+  都是合法取值，理论上不应导致硬件拒绝；
+- 说明 PSP 拒绝的原因很可能不在 SPS/PPS，而在 **slice 数据层或 PES 时间戳分布**。
+
+### 下一轮建议实验
+
+1. **10 秒短片段**（已生成 `work/cavlc/clip10.h264`，4.2MB）塞进 JP 骨架，
+   快速判断短片段是否被接受；
+2. 若短片段通过 → 问题在长流的时间戳/缓冲，逐段加长定位；
+3. 若短片段也失败 → 用 PPSSPP 载入该 PMF 观察解码日志，
+   区分"文件结构错误"与"硬件限制"。
