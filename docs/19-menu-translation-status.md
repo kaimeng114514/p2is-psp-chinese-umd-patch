@@ -1864,3 +1864,38 @@ v240/v241 插件把内存中的 `sceMpeg_library` 模块（base `0x09DB0000`，t
 1. 在内核态定位 syscall 表（或 `sceMpeg` 内核模块），按 syscall 号挂钩；
 2. 先在 PPSSPP 中验证跳板机器码，再上实机；
 3. 每次实验前保留恢复方式（GAME.TXT 可改、恢复模式可进）。
+
+## 57. 内核 syscall 表探测（未定位）2026-12-11
+
+### 背景
+
+§56 证明 `sceMpeg_library` 只是用户态 syscall 桩；真正实现在内核态，
+由 syscall 号（如 `0x24e7`）分发。计划：找到内核 syscall 表 → 替换对应表项（内核上下文，
+与驱动钩子同机制），即可记录参数与返回码。
+
+### v242 探测结果
+
+读取候选基址 `0x88000000 / 0x88004000 / 0x88008000 / 0x8800C000`：
+
+```
+st_base=88000000  st_w0=03E0C821  st_w1=AC900000   ← 指令（addu/sw），不是表
+st_base=88004000  st_w0=00000000  st_w1=02001021
+st_base=88008000  st_w0=8E180000  st_w1=7CB80004
+st_base=8800C000  st_w0=24C6FFFF  st_w1=00001021
+st_ent=8800939C   st_val=3C050004                   ← lui 指令
+```
+
+结论：`0x88000000` 一带是**内核代码区**，不是 syscall 表；
+syscall 表位置需要从**异常向量（0x80000000）**里的 syscall 分发代码反推。
+
+### 下一步（已明确）
+
+1. v243：以只读方式 dump `0x80000000` 附近（异常向量）和 `0x88000000 + 0x10000` 到 ms0；
+2. 反汇编找到 syscall 分发逻辑（通常 `sll/lw/jalr` + 表基址常量）；
+3. 得到表地址后，替换 `sceMpegInit/Create/QueryStreamOffset/QueryStreamSize/GetAvcAu/AvcDecode`
+   对应 syscall 表项为内核态包装函数（内核 PRX 代码可执行，无用户态保护问题）；
+4. 记录冷启动失败调用的参数与返回码。
+
+### 本次设备状态
+
+已恢复 v226 稳定版；GAME.TXT = p2cn + psplink + prxshot。
