@@ -1826,3 +1826,41 @@ sceChnnlsv, sceVshSDAuto_Module
 鉴赏室冷启动在**读完 PMF 头后**即中止（只读了 0x800 字节），失败发生在
 sceMpeg 初始化/查询阶段；预热（先播其它动画）后同一文件可完整播放。
 临时方法：**进鉴赏室先播任意其它动画，再播第一个动画**。
+
+## 56. 反汇编 sceMpeg_library：用户库只是 syscall 桩 2026-12-11
+
+### 方法
+
+v240/v241 插件把内存中的 `sceMpeg_library` 模块（base `0x09DB0000`，text_size `0x901C`）
+以只读方式导出为 `mpeg2.bin`，本地用 `mipsel-linux-gnu-objdump -b binary -m mips:isa32 -EL` 反汇编。
+
+### 结果
+
+- `sceMpegCreate`（`0x09DB66D8`，dump 偏移 `0x76D8`）开头：
+  ```
+  jal 0x9db79e0        ; v0 = syscall wrapper result
+  slti a3, v0, 1008
+  bnez a3, -> return 0x80618008   ; 校验失败返回错误
+  jal 0x9db5878        ; 真正的初始化（也是 syscall 桩）
+  ```
+- `0x9db79e0` 处实际指令是 **`syscall 0x24e7` + `jr ra`** ——
+  即整个 `sceMpeg_library` 只是**用户态 syscall 桩表**，真正的实现在**内核态**。
+
+### 结论
+
+- 之前所有"在用户库函数入口打跳板"的尝试必然黑屏/无效：
+  用户库函数体只有两条指令（syscall + jr ra），且会切到内核模式；
+- 要插桩必须修改**内核 syscall 处理表**（按 syscall 号 0x24e7 等），
+  这属于内核态补丁，风险与难度都较高；
+- 另一条路：直接导出内核模块代码分析（插件可读 0x88000000 区域并写入 ms0）。
+
+### 已知有效的内核态手段（已验证）
+
+- `sctrlHENFindDriver("umd"/"isofs")` + 替换驱动函数表（IoDevctl / IoOpen / IoRead）——
+  这也是当前动画替换能工作的原因（驱动函数运行在内核上下文）。
+
+### 后续建议
+
+1. 在内核态定位 syscall 表（或 `sceMpeg` 内核模块），按 syscall 号挂钩；
+2. 先在 PPSSPP 中验证跳板机器码，再上实机；
+3. 每次实验前保留恢复方式（GAME.TXT 可改、恢复模式可进）。
