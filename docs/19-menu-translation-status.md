@@ -1784,3 +1784,45 @@ v235 记录每次替换的（文件索引、相对偏移、请求长度、实际
 
 进入鉴赏室后，先播放任意其它动画（一次即可），再播放第一个动画即正常；
 该动画播放结束后需再次"预热"才能重复观看。
+
+## 55. sceMpeg 模块名与函数地址（重大发现）2026-12-11
+
+### 模块名
+
+`v236`（内存型模块名捕获，无文件 I/O）实测游戏加载的模块序列：
+
+```
+PSPLINK, "prxshot", USBHostFS, sceMediaSync, opnssmp, sceKernelLibrary, pspsys,
+sceAvcodec_wrapper, sceMpeg_library, sceSAScore, sceATRAC3plus_Library,
+sceChnnlsv, sceVshSDAuto_Module
+```
+
+关键：**`sceMpeg_library`**（不是 "sceMpeg"）、**`sceAvcodec_wrapper`**（视频解码）。
+
+### 函数地址（v237 探测，`sctrlHENFindFunction("sceMpeg_library","sceMpeg",NID)`）
+
+| 函数 | NID | 地址 |
+|---|---|---|
+| sceMpegInit | 0x682A619B | `0x09DB65C8` |
+| sceMpegCreate | 0xD8C5F121 | `0x09DB66D8` |
+| sceMpegQueryStreamOffset | 0x21FF80E4 | `0x09DB6508` |
+| sceMpegQueryStreamSize | 0x611E9E11 | `0x09DB6570` |
+| sceMpegGetAvcAu | 0xFE246728 | `0x09DB6C30` |
+| sceMpegAvcDecode | 0x0E3C2E9D | `0x09DB6E38` |
+| sceMpegRingbufferPut | 0xB240A59E | `0x09DB78B0` |
+| sceMpegRingbufferConstruct | 0x37295ED8 | `0x09DB77D0` |
+
+### 插桩失败教训
+
+- `v238`：在函数入口写 `j` 跳转到**内核 PRX 里的跳板** → **黑屏**。
+  原因：游戏运行在**用户模式**，不能执行内核 PRX 代码；驱动钩子能工作是因为运行在内核上下文。
+- `v239`：改为在**用户内存**中构造跳板（只把参数/返回值写进用户内存缓冲，内核插件再读取）→ **仍黑屏**。
+  可能是手写机器码跳板有误、或补丁时机与库函数执行冲突。
+- 结论：在当前工具条件下，修改 `sceMpeg` 库函数风险过高，暂不继续；
+  若后续继续，建议先只**读取**（不修改）库函数入口字节、或在 PPSSPP 调试器中验证跳板机器码后再上实机。
+
+### 已知可行结论（来自 §54）
+
+鉴赏室冷启动在**读完 PMF 头后**即中止（只读了 0x800 字节），失败发生在
+sceMpeg 初始化/查询阶段；预热（先播其它动画）后同一文件可完整播放。
+临时方法：**进鉴赏室先播任意其它动画，再播第一个动画**。
