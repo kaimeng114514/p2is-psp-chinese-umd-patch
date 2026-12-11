@@ -16,11 +16,14 @@
 
 ## 📥 下载
 
-**最新发布版（v1.0）**：
-[GitHub Releases](https://github.com/kaimeng114514/p2is-psp-chinese-umd-patch/releases/tag/v1.0)
-→ `P2IS_CN_v1.0.zip`（约 167 MB，解压后约 242 MB）
+**最新发布版（v1.1）**：
+[GitHub Releases](https://github.com/kaimeng114514/p2is-psp-chinese-umd-patch/releases)
+→ `P2IS_CN_v1.1.zip`（约 415 MB，解压后约 530 MB）
 
-包内：`p2cn.prx`（插件）、`P2PT_ALL.CPK`（汉化数据包）、`GAME.TXT`、`使用说明.txt`、`SHA256SUMS.txt`
+包内：`p2cn.prx`（插件）、`P2PT_ALL.CPK`（汉化数据包）、`movie/`（19 个中文动画）、
+`使用说明.txt`、`SHA256SUMS.txt`
+
+> v1.0（约 167 MB，无动画字幕）仍可在 Releases 页面下载。
 
 ## ✨ 汉化范围
 
@@ -34,16 +37,19 @@
 | 取名确认框 | ✅ 是 / 否 |
 | 地图帮助图例 | ✅ 全中文 |
 | 教室 / 中庭 / 楼层切换 | ✅ 正常 |
+| **剧情/片头动画字幕** | ✅ 中文（v1.1，19 个动画） |
+| **鉴赏室动画** | ✅ 中文（v1.1） |
 
-## 🔧 安装（三步）
+## 🔧 安装（四步）
 
 1. `p2cn.prx` → `ms0:/seplugins/p2cn.prx`
 2. `P2PT_ALL.CPK` → `ms0:/P2CN/P2PT_ALL.CPK`（文件名不可改、页序不可重排）
-3. `GAME.TXT` → `ms0:/seplugins/GAME.TXT`（已有该文件时**追加**一行 `ms0:/seplugins/p2cn.prx 1`）
+3. `movie/` 整个目录 → `ms0:/P2CN/movie/`（19 个动画，用于中文动画字幕；可省略）
+4. `GAME.TXT` → `ms0:/seplugins/GAME.TXT`（已有该文件时**追加**一行 `ms0:/seplugins/p2cn.prx 1`）
 
 然后插入 UMD，从光盘启动游戏。
 
-**环境要求**：PSP 自制系统（6.60 PRO-B10 / PRO-C / ARK-4 等）+ 正版日版 UMD（ULJM-05759）。
+**环境要求**：PSP 自制系统（实测 6.60 PRO-B10 + Infinity）+ 正版日版 UMD（ULJM-05759）。
 
 ## 📌 致谢
 
