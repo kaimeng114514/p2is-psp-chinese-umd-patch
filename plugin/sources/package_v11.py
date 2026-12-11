@@ -35,8 +35,27 @@ README = '''P2IS 汉化补丁 v1.1（正版 UMD 直读）
 - 需要 6.60 PRO 系 CFW（实测 PRO-B10 + Infinity）。
 
 【致谢】
-动画汉化内容来自原汉化组（经成员 逆华君 授权），发布页：https://b23.tv/dVk9vyd
+原汉化团队（排名不分先后）：
+  统筹：猴王、wuwei、华君
+  翻译：粽子无神、never again、淡淡的蛋蛋、塔图因的坏蛋、test play、
+        水色的美学、猴王、寞魂、冬葉無、不是我呀、旺仔 英、铃幡、
+        yatori、特鲁斯小饼干、Silverman、LEAF、tan
+  测试：tan、华君、wuwei、隐秘
+  程序：wuwei、华君
+  美工：华君
+动画汉化内容与中文文本来自原汉化团队（经成员 逆华君 授权），
+发布页：https://b23.tv/dVk9vyd
 本补丁（插件与动画重封装）由 凯梦 制作。
+本项目参考过的开源仓库：
+- TheSola10/umd-livepatch            https://github.com/Thesola10/umd-livepatch
+- TotalKommando/psp-media-toolkit    https://github.com/TotalKommando/psp-media-toolkit
+- Jonathan64340/umd_dumper_psp       https://github.com/Jonathan64340/umd_dumper_psp
+- stepigor/pmf_converter             https://github.com/stepigor/pmf_converter
+- wicanr2/procfw                     https://github.com/wicanr2/procfw
+- PSP-Archive/procfw                 https://github.com/PSP-Archive/procfw
+- hz86/procfw-chn                    https://github.com/hz86/procfw-chn
+- hrydgard/ppsspp                    https://github.com/hrydgard/ppsspp
+工具：FFmpeg/libx264、pspsdk、psplink
 
 【校验】
 SHA256SUMS.txt 内附各文件校验值。

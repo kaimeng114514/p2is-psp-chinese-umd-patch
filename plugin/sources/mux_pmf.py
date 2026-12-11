@@ -245,7 +245,7 @@ def build_chunk(chunk, sizes, aus, is_first_chunk, first_extra):
         cur = chunk[max(0, next(k for k in range(len(offs) - 1, -1, -1)
                                 if offs[k] <= pos))]
         refs.append(FIRST_PTS + TICKS_PER_FRAME * cur)
-        sys_len = len(SYS_HEADER) if (is_first_chunk and first) else 0
+        sys_len = len(SYS_HEADER) if first else 0
         extra = sys_len + (bf_total if first else 0)
 
         hlen = 0
@@ -330,9 +330,15 @@ def mux(jp_path, es_path, out_path):
     if len(aus) < 1:
         sys.exit('no AUs found')
     chunks = []
+    import os as _os
+    _cn = int(_os.environ.get('CHUNK_N', '0') or '0')
     for i, (_, idr, _, _) in enumerate(aus):
-        if idr or not chunks:
-            chunks.append([])
+        if _cn > 0:
+            if i % _cn == 0:
+                chunks.append([])
+        else:
+            if idr or not chunks:
+                chunks.append([])
         chunks[-1].append(i)
     print('AUs: %d, chunks: %d, AU sizes %d..%d' %
           (len(aus), len(chunks), min(len(a[0]) for a in aus),
@@ -397,7 +403,7 @@ def mux(jp_path, es_path, out_path):
     for ci, el in enumerate(chunk_end_local):
         start_abs = abs_of_video[chunk_video_start[ci]]
         start_pack = stream[start_abs]
-        off = PHDR + (len(SYS_HEADER) if ci == 0 else 0)
+        off = PHDR + len(SYS_HEADER)
         assert start_pack[off:off + 4] == b'\x00\x00\x01\xbf', (ci, off)
         bf = off + 6
         assert start_pack[bf:bf + 2] == b'\x01\xe0'
