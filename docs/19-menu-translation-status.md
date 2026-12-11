@@ -1899,3 +1899,47 @@ syscall 表位置需要从**异常向量（0x80000000）**里的 syscall 分发�
 ### 本次设备状态
 
 已恢复 v226 稳定版；GAME.TXT = p2cn + psplink + prxshot。
+
+## 58. psplink 断点定位：冷启动失败在 sceMpegQueryStreamOffset（2026-12-12 凌晨）
+
+### 方法
+
+用 psplink（游戏运行时加载）设置断点，逐个观察冷启动路径：
+
+```
+bpset 0x09DB66D8   sceMpegCreate
+bpset 0x09DB77D0   sceMpegRingbufferConstruct
+bpset 0x09DB6508   sceMpegQueryStreamOffset
+bpset 0x09DB6570   sceMpegQueryStreamSize
+bpset 0x09DB6C30   sceMpegGetAvcAu
+bpset 0x09DB6E38   sceMpegAvcDecode
+bpset 0x09DB78B0   sceMpegRingbufferPut
+```
+
+配合 `exlist` / `exprint` 读寄存器、`peekw` 读内存、返回地址断点取 `v0`。
+
+### 观察结果（冷启动，第一次播放 96s OP）
+
+| 调用 | 参数 | 返回 |
+|---|---|---|
+| sceMpegCreate | Mpeg=`0x08E54CD0`, pData=`0x0942EB90`, iSize=0x10000, Ringbuffer=`0x08E54D30` | `0`（成功）|
+| sceMpegRingbufferConstruct | Ringbuffer=`0x08E54D30`, packets=0x5A0(1440), buffer=`0x09686AC0`, size=0x2F4900 | `0`（成功）|
+| **sceMpegQueryStreamOffset** | Mpeg=`0x08E54CD0`, pBuffer=`0x09FFEC10`, iOffset=`0x08E54C28` | **`0x806101FE`（错误）** |
+
+- 调用后 `*iOffset = 0`（即未解析出 0x800）；
+- 查看 pBuffer 内容：开头是 `00 00 01 BA`（MPEG pack 头）+ 视频 PES（`00 00 01 E0`，长度 0x7EC），
+  **没有系统头（0xBB）也没有 PSM（0xBF）**，与本地 F0141 的第一个 pack（含系统头+PSM）不符；
+- 说明游戏传给 QueryStreamOffset 的缓冲区是「某个后续视频包」，而不是流开头；
+  也可能该缓冲区在函数返回后已被覆盖，需要在下一次实验时于**函数入口**立即读取。
+
+### 下一步（明确）
+
+1. 在 QueryStreamOffset **入口**立即 dump pBuffer（0x800 字节），确认游戏实际收到的数据；
+2. 用 **JP 原版 F0141** 重复同样断点流程，对比两者返回值与缓冲区 —— 若 JP 返回 0 而我们的返回 `0x806101FE`，
+   即可确认差异点；
+3. 若确认是 PSM/系统头布局问题，按硬件期望修正封装（PSM 表头字段、pack0 结构等）。
+
+### 备注
+
+- psplink 断点为运行时状态，重启即清除；不影响插件功能；
+- 本轮结束后设备仍为 v226 稳定版。
