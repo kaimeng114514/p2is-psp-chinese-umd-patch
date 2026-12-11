@@ -54,14 +54,25 @@
 ## 📌 致谢
 
 本汉化补丁是在**前汉化组**已完成工作的基础上制作的：简体中文文本与汉化数据包
-（`P2PT_ALL.CPK`）均来自原汉化组的发布版本；本项目只解决"正版日版 UMD 直读"的
+（`P2PT_ALL.CPK`）、动画汉化内容均来自原汉化组的发布版本；本项目只解决"正版日版 UMD 直读"的
 加载与显示适配，不重新翻译。**已获得汉化组成员 逆华君 的授权。**
 
 汉化原作发布页面（哔哩哔哩）：
 《女神异闻录2：罪》PSP 简体中文汉化完善版 — <https://b23.tv/dVk9vyd>
 
+本项目参考过的开源仓库（完整列表见 [`ACKNOWLEDGMENTS.md`](ACKNOWLEDGMENTS.md)）：
+
+- [TheSola10/umd-livepatch](https://github.com/Thesola10/umd-livepatch) — UMD 驱动挂钩思路
+- [TotalKommando/psp-media-toolkit](https://github.com/TotalKommando/psp-media-toolkit) — **PSMF/PMF 封装规范**（动画重封装依据）
+- [Jonathan64340/umd_dumper_psp](https://github.com/Jonathan64340/umd_dumper_psp) — UMD→ISO 导出
+- [stepigor/pmf_converter](https://github.com/stepigor/pmf_converter) — PMF 封装参考
+- [wicanr2/procfw](https://github.com/wicanr2/procfw) / [PSP-Archive/procfw](https://github.com/PSP-Archive/procfw) — PRO CFW 源码与导出 API
+- [hz86/procfw-chn](https://github.com/hz86/procfw-chn) — PRO-C 中文版（调研参考）
+- [hrydgard/ppsspp](https://github.com/hrydgard/ppsspp) — PSMF 头解析与 MPEG-PS 拆包逻辑
+
+工具：FFmpeg/libx264、pspsdk、psplink。
+
 使用前请先阅读原汉化组发布页的说明与使用约定；汉化文本版权归原汉化组所有。
-详见 [`ACKNOWLEDGMENTS.md`](ACKNOWLEDGMENTS.md)。
 
 ## 🛠️ 技术原理（简述）
 
