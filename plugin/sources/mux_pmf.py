@@ -36,6 +36,13 @@ PES_EXT_PSTD = bytes.fromhex('1e6050')
 PACK_TAIL = bytes.fromhex('0186a3f8')      # mux_rate 25000, stuffing 0
 SCR0 = 9044236                              # JP pack 0 SCR (27 MHz units)
 STAMP_EVERY = 16
+PTS_TAB = None
+
+
+def pts_of(au):
+    if PTS_TAB is not None and 0 <= au < len(PTS_TAB) and PTS_TAB[au] is not None:
+        return int(PTS_TAB[au])
+    return FIRST_PTS + TICKS_PER_FRAME * au
 
 
 def be16(v):
@@ -231,9 +238,15 @@ def build_chunk(chunk, sizes, aus, is_first_chunk, first_extra):
                 break
         return None
 
+    def need_stamp(k):
+        if PTS_TAB is not None:
+            au = chunk[k]
+            return (0 <= au < len(PTS_TAB)) and (PTS_TAB[au] is not None) and au > last_stamped
+        return chunk[k] >= last_stamped + STAMP_EVERY
+
     def next_due(p):
         for k in range(len(offs)):
-            if offs[k] > p and chunk[k] >= last_stamped + STAMP_EVERY:
+            if offs[k] > p and need_stamp(k):
                 return offs[k]
         return None
 
@@ -245,14 +258,26 @@ def build_chunk(chunk, sizes, aus, is_first_chunk, first_extra):
         remain = len(chunk_es) - pos
         cur = chunk[max(0, next(k for k in range(len(offs) - 1, -1, -1)
                                 if offs[k] <= pos))]
-        refs.append(FIRST_PTS + TICKS_PER_FRAME * cur)
+        refs.append(pts_of(cur))
         sys_len = len(SYS_HEADER) if first else 0
         extra = sys_len + (bf_total if first else 0)
 
         hlen = 0
         stamp = False
         k_at = au_at(pos)
-        if first:
+        if PTS_TAB is not None:
+            has_tab = (k_at is not None and 0 <= chunk[k_at] < len(PTS_TAB)
+                       and PTS_TAB[chunk[k_at]] is not None)
+            first_au = chunk[0]
+            first_tab = (0 <= first_au < len(PTS_TAB) and PTS_TAB[first_au] is not None)
+            if first:
+                hlen = (13 + first_extra) if first_tab else first_extra
+                assert k_at == 0
+                stamp = first_tab
+            elif has_tab and chunk[k_at] > last_stamped:
+                hlen = 10
+                stamp = True
+        elif first:
             hlen = 13 + first_extra
             assert k_at == 0
             stamp = True
@@ -278,7 +303,7 @@ def build_chunk(chunk, sizes, aus, is_first_chunk, first_extra):
         if stamp:
             assert kf is not None and offs[kf] == pos, (pos, kf and offs[kf])
             ai = chunk[kf]
-            pts = FIRST_PTS + TICKS_PER_FRAME * ai
+            pts = pts_of(ai)
             hdr = pts_field(0x30, pts) + pts_field(0x10, pts - TICKS_PER_FRAME)
             if first:
                 hdr += PES_EXT_PSTD
@@ -320,6 +345,11 @@ def mux(jp_path, es_path, out_path):
     print('JP: %d bytes, %d packs; ES %d bytes' %
           (len(jp), npacks_target, len(es)))
 
+    global PTS_TAB
+    _pt = __import__('os').environ.get('PTS_TABLE', '') or ''
+    if _pt:
+        PTS_TAB = json.load(open(_pt))
+        print('PTS_TABLE loaded:', len(PTS_TAB))
     audio = parse_audio(jp)
     print('audio: %d PES, pts %.3f..%.3f s, sizes %s' %
           (len(audio), audio[0][0] / 90000.0, audio[-1][0] / 90000.0,
