@@ -2752,3 +2752,28 @@ PPSSPP 是软件解码，所以完全正常——这解释了此前所有矛盾�
 - 插件：`p2cn_v317.prx`（v285 + 重播重开句柄）；
 - 动画：`cavlc/F0141_cbr.pmf`（CBR 编码 + JP 时间戳 + 合法段结构）；
 - 工具：`check_aus.py`（批量检查整帧大小）。
+
+## 80. v1.2 正式发布 2026-12-13
+
+### 发布内容
+
+- Release：<https://github.com/kaimeng114514/p2is-psp-chinese-umd-patch/releases/tag/v1.2>
+- 资源：`P2IS_CN_v1.2.zip`（406.5 MiB，426,273,158 字节，asset id 871157493）
+- 包含：插件 `p2cn_v317.prx`、动画 `movie/*.pmf`（19 个，F0141 为 CBR 修复版）、
+  `P2PT_ALL.CPK`、README、SHA256SUMS
+
+### 修复内容
+
+1. 鉴赏室 96 秒 OP 冷启动跳过 → 完整播放（整帧上限修复）；
+2. 连续重播变日文/跳过 → 每次完整中文（重播重开句柄修复）。
+
+### 实机验证
+
+冷启动完整播放、三连播、片头、其它鉴赏动画、剧情过场全部通过。
+
+### 备注
+
+- 打包脚本：`work/package_v12.py`；
+- 发布说明：`Desktop/RELEASE_NOTES_v1.2.md`；
+- 上传方式：通过本机 Git Credential Manager 中已有的 GitHub 凭据调用 API
+  （创建 Release + 上传资源），使用后已清理临时文件。
