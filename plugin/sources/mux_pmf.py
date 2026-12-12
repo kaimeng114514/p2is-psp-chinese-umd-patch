@@ -21,6 +21,7 @@ Only stdlib. Usage:
 """
 import struct
 import sys
+import json
 
 JP = r'D:\ds工作区\p2umd\work\jp_movies_F0141.pmf'
 ES = r'D:\ds工作区\p2umd\work\cavlc\F0141_final.h264'
@@ -332,14 +333,27 @@ def mux(jp_path, es_path, out_path):
     chunks = []
     import os as _os
     _cn = int(_os.environ.get('CHUNK_N', '0') or '0')
-    for i, (_, idr, _, _) in enumerate(aus):
-        if _cn > 0:
-            if i % _cn == 0:
-                chunks.append([])
-        else:
-            if idr or not chunks:
-                chunks.append([])
-        chunks[-1].append(i)
+    _plan = _os.environ.get('CHUNK_PLAN', '') or ''
+    if _plan:
+        counts = json.load(open(_plan))['counts']
+        idx = 0
+        for c in counts:
+            n = min(int(c), len(aus) - idx)
+            if n <= 0:
+                continue
+            chunks.append(list(range(idx, idx + n)))
+            idx += n
+        if idx < len(aus):
+            chunks[-1].extend(range(idx, len(aus)))
+    else:
+        for i, (_, idr, _, _) in enumerate(aus):
+            if _cn > 0:
+                if i % _cn == 0:
+                    chunks.append([])
+            else:
+                if idr or not chunks:
+                    chunks.append([])
+            chunks[-1].append(i)
     print('AUs: %d, chunks: %d, AU sizes %d..%d' %
           (len(aus), len(chunks), min(len(a[0]) for a in aus),
            max(len(a[0]) for a in aus)))
@@ -367,6 +381,17 @@ def mux(jp_path, es_path, out_path):
     print('video/pack layout: %d packs (%d chunks, %d retries)' %
           (len(video_packs), len(chunks), n_retry))
 
+    # ---- JP pack alignment: chunk starts at the same pack indices as JP
+    jp_starts = None
+    if _os.environ.get('JP_ALIGN', '') == '1':
+        jp_starts = []
+        n_jp = (len(jp) - 0x800) // PACK
+        for i in range(n_jp):
+            p = jp[0x800 + i * PACK:0x800 + (i + 1) * PACK]
+            if p.find(b'\x00\x00\x01\xbf', 14) >= 0:
+                jp_starts.append(i)
+        print('JP_ALIGN: %d chunk starts' % len(jp_starts))
+
     # ---- interleave audio packs by PTS
     audio_i, n_audio_packs = 0, 0
     stream = []
@@ -387,10 +412,26 @@ def mux(jp_path, es_path, out_path):
         audio_i += 1
         n_audio_packs += 1
 
+    chunk_first = {}
+    for ci, vs in enumerate(chunk_video_start):
+        chunk_first.setdefault(vs, ci)
     for idx, p in enumerate(video_packs):
         if idx:
             while audio_i < len(audio) and audio[audio_i][0] <= video_refs[idx]:
                 emit_audio()
+        if jp_starts is not None and idx in chunk_first:
+            ci = chunk_first[idx]
+            if ci < len(jp_starts):
+                target = jp_starts[ci]
+                remaining_v = len(video_packs) - idx
+                if target + remaining_v > npacks_target:
+                    target = len(stream)
+                while len(stream) < target:
+                    pp = pack_header()
+                    left = PACK - len(pp)
+                    pp += padding_pes(left)
+                    assert len(pp) == PACK
+                    stream.append(pp)
         abs_of_video.append(len(stream))
         stream.append(p)
     while audio_i < len(audio):
