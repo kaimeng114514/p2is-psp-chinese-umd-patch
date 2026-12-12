@@ -2371,3 +2371,47 @@ name=isofs drv=0x8810D15C funcs=0x8810D104 open=0x88109B34 read=0x88109E1C devct
 - 鉴赏室冷启动问题的本质是 **devctl 回调内嵌套 FS 读取导致的状态破坏**（§67/§68），
   换注入层并不能消除嵌套读取；
 - 除非能把数据源移到内存（受内存限制）或找到 FS 状态保存/恢复手段，否则暂无安全解法。
+
+## 70. 内核 I/O 函数地址表与内联 Hook 失败记录 2026-12-12
+
+### 找到的内核 I/O 函数（v275 探测）
+
+模块/库：**`sceIOFileManager` / `IoFileMgrForKernel`**（探测组合中唯一命中的）
+
+| 函数 | NID | 地址 |
+|---|---|---|
+| sceIoOpen | 0x109F50BC | `0x88052ED0` |
+| sceIoRead | 0x6A638D83 | `0x88052FE0` |
+| sceIoLseek | 0x27EB27B8 | `0x88053050` |
+| sceIoReadAsync | 0xA0B5A7C2 | `0x88052FFC` |
+| sceIoLseekAsync | 0x71B19E77 | `0x8805306C` |
+| sceIoOpenAsync | 0x89AA9906 | `0x88052F58` |
+| sceIoWaitAsync | 0xE23EEC33 | `0x88052CFC` |
+| sceIoClose | 0x810C4BC3 | `0x88052E90` |
+| sceIoCloseAsync | 0xFF5940B6 | `0x88052EB0` |
+| sceIoDevctl | 0x54F5FB11 | `0x88050918` |
+
+（NID 由 SHA1 规则计算，与 pspsdk 导入值一致，可信。）
+
+### 内联 Hook 尝试（v276 / v277）
+
+思路：在 `sceIoOpenAsync` 入口写入 `j` 跳板，跳板执行原指令后跳回 `+8`，
+日志写入内存缓冲（避免重入 I/O），稍后由 devctl 钩子导出。
+
+结果：**两种版本（直接写日志 / 仅写内存）都在启动到标题画面时黑屏**。
+
+推断原因：
+
+- 该函数可能在插件初始化完成前就被调用（打补丁时机不安全）；
+- 或函数首两条指令/调用上下文不适合被搬移执行；
+- 内核内联 Hook 在当前环境下不可靠。
+
+### 结论
+
+- A 路线（换到文件系统层注入）**不可行**：内联 Hook 会黑屏；
+- 可安全使用的注入点仍然只有驱动函数表（`PspIoDrvFuncs`）替换；
+- 因此 §67/§68 的根因（devctl 回调内嵌套读取破坏 FS 状态）目前**没有安全解法**。
+
+### 设备
+
+已恢复 v226 + 中文 F0141 + PRXshot。

@@ -71,3 +71,4 @@
 	HOOKSTUB hook_avcdecode, 6
 	HOOKSTUB hook_ringput, 7
 	HOOKSTUB hook_ringconstruct, 8
+	HOOKSTUB hook_ioopen_async, 9
