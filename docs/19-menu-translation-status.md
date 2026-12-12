@@ -2339,3 +2339,35 @@ v272：把 ms0 数据先读入**私有中转缓冲**（内核分配 64KB），�
   1. 把整部动画预先读入内存（45MB，内存不足）；
   2. 后台预读线程（多次黑屏，需要真正的设备调试环境）；
   3. 从驱动层内部获取数据指针（需要更深的驱动逆向）。
+
+## 69. 工具调研与驱动层探测结果 2026-12-12
+
+### 找到的相关工具/资料
+
+| 工具/资料 | 用途 | 链接 |
+|---|---|---|
+| **umd-livepatch** | 同时 Hook UMD 驱动的 `IoRead`/`IoOpen`/`IoDevctl`，实现运行时数据替换；含 `lp_UmdLba → 偏移` 的完整换算规则 | <https://github.com/Thesola10/umd-livepatch>（镜像 <https://git.tilde.town/thesola10/umd-livepatch>） |
+| **PPSSPP `sceIo.cpp`** | 文档化 UMD 文件层 ioctl（如 `0x01030008` "Read from UMD file"）与 UMD 缓存 ioctl | <https://github.com/hrydgard/ppsspp> |
+| **pspsdk / procfw** | `PspIoDrv`/`PspIoDrvFuncs` 结构、驱动查找 API | 仓库内已有 |
+
+- 我们的 `d_offset()` 与 umd-livepatch 的 `_impl_lp_UmdLba_toAddr()` **完全一致**（4 分支换算），排除偏移算法问题。
+
+### 驱动层探测（v273/v274）
+
+用 `sctrlHENFindDriver` 探测 12 个候选名（启动时和首次动画读取时各一次）：
+
+```
+name=umd    drv=0x88102684 funcs=0x8810262C open=0x880FADFC read=0x880FAB90 devctl=0x880FB368
+name=isofs drv=0x8810D15C funcs=0x8810D104 open=0x88109B34 read=0x88109E1C devctl=0x8810A24C
+```
+
+- 仅 `umd` 与 `isofs` 可解析；
+- `umd9660`/`disc0`/`umd0`/`iso` 等全部返回 0（延迟探测也相同）；
+- 说明 **umd9660 文件层驱动不通过 `sctrlHENFindDriver` 暴露**，无法用该 API Hook。
+
+### 结论
+
+- 可用的注入点只有：`umd` 驱动 IoDevctl（当前方案）、`umd` 驱动 IoRead/IoOpen、`isofs` 驱动 funcs；
+- 鉴赏室冷启动问题的本质是 **devctl 回调内嵌套 FS 读取导致的状态破坏**（§67/§68），
+  换注入层并不能消除嵌套读取；
+- 除非能把数据源移到内存（受内存限制）或找到 FS 状态保存/恢复手段，否则暂无安全解法。
