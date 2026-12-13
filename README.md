@@ -65,6 +65,10 @@
 - **程序**：wuwei、华君
 - **美工**：华君
 
+![游戏内「汉化制作名单」](docs/screenshots/staff-credits.png)
+
+*游戏内「汉化制作名单」画面（PSP 实机截图）*
+
 汉化原作发布页面（哔哩哔哩）：
 《女神异闻录2：罪》PSP 简体中文汉化完善版 — <https://b23.tv/dVk9vyd>
 
