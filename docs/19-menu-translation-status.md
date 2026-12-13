@@ -2777,3 +2777,48 @@ PPSSPP 是软件解码，所以完全正常——这解释了此前所有矛盾�
 - 发布说明：`Desktop/RELEASE_NOTES_v1.2.md`；
 - 上传方式：通过本机 Git Credential Manager 中已有的 GitHub 凭据调用 API
   （创建 Release + 上传资源），使用后已清理临时文件。
+
+## 81. PRXshot 截图插件"截图丢失"修复（PSPGoUseMS0）2026-12-13
+
+### 现象
+
+PRXshot 模块已加载（`modlist` 可见 `prxshot`），但按 SELECT+START 后
+`ms0:/PSP/SCREENSHOT/` 下始终没有文件。
+
+### 诊断
+
+该版本插件会写日志到 `ms0:/prxshot.log`，日志显示：
+
+```
+Shot_path: ef0:/PSP/SCREENSHOT/NPJH50329, format: %s/pic_%04d.bmp
+Taking screenshot
+```
+
+⇒ 插件把截图路径解析为 **ef0:**（PSP Go 内置存储），普通 PSP 无此盘，写入失败。
+
+### 修复
+
+`ms0:/SEPLUGINS/prxshot/prxshot.ini`：
+
+```ini
+[General]
+PSPGoUseMS0 = 1        # 关键：强制使用 ms0
+ScreenshotKey = 0x000009   # SELECT + START
+ScreenshotName = %s/pic_%04d.bmp
+```
+
+### 验证
+
+按 SELECT+START 后生成：
+
+```
+ms0:/PSP/SCREENSHOT/NPJH50329/pic_0000.bmp  (391,734 字节, 480x272)
+ms0:/PSP/SCREENSHOT/NPJH50329/pic_0001.bmp
+```
+
+拉回电脑确认图片为游戏画面（含中文字幕）✓
+
+### 备注
+
+- 插件检测到的游戏 ID 目录为 `NPJH50329`（来自游戏 PARAM.SFO），非 UMD 的 ULJM-05759；
+- 日志文件 `ms0:/prxshot.log` 是排查此类问题的关键，建议保留。
