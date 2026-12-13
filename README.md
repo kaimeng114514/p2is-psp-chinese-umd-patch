@@ -30,7 +30,7 @@
 | 内容 | 状态 | 截图 |
 |---|---|---|
 | 标题画面 | ✅ 中文 | <img src="docs/screenshots/title.png" width="260"> |
-| 剧情 / 对话 | ✅ 中文，字形正确 | |
+| 剧情 / 对话 | ✅ 中文，字形正确 | <img src="docs/screenshots/story-dialogue.png" width="260"> |
 | 设置菜单（Config） | ✅ 全中文 | <img src="docs/screenshots/config.png" width="260"> |
 | 鉴赏室 | ✅ 全中文 | |
 | 读档 / 存档对话框 | ✅ 中文 | <img src="docs/screenshots/save-load.png" width="260"> |
