@@ -27,18 +27,18 @@
 
 ## ✨ 汉化范围
 
-| 内容 | 状态 |
-|---|---|
-| 标题画面 | ✅ 中文 |
-| 剧情 / 对话 | ✅ 中文，字形正确 |
-| 设置菜单（Config） | ✅ 全中文 |
-| 鉴赏室 | ✅ 全中文 |
-| 读档 / 存档对话框 | ✅ 中文 |
-| 取名确认框 | ✅ 是 / 否 |
-| 地图帮助图例 | ✅ 全中文 |
-| 教室 / 中庭 / 楼层切换 | ✅ 正常 |
-| **剧情/片头动画字幕** | ✅ 中文（v1.1，19 个动画） |
-| **鉴赏室动画** | ✅ 中文（v1.1） |
+| 内容 | 状态 | 截图 |
+|---|---|---|
+| 标题画面 | ✅ 中文 | <img src="docs/screenshots/title.png" width="260"> |
+| 剧情 / 对话 | ✅ 中文，字形正确 | |
+| 设置菜单（Config） | ✅ 全中文 | <img src="docs/screenshots/config.png" width="260"> |
+| 鉴赏室 | ✅ 全中文 | |
+| 读档 / 存档对话框 | ✅ 中文 | <img src="docs/screenshots/save-load.png" width="260"> |
+| 取名确认框 | ✅ 是 / 否 | <img src="docs/screenshots/name-entry.png" width="260"> |
+| 地图帮助图例 | ✅ 全中文 | <img src="docs/screenshots/map-legend.png" width="260"> |
+| 教室 / 中庭 / 楼层切换 | ✅ 正常 | |
+| **剧情/片头动画字幕** | ✅ 中文（v1.1，19 个动画） | <img src="docs/screenshots/opening-movie.png" width="260"> |
+| **鉴赏室动画** | ✅ 中文（v1.1） | |
 
 ## 🔧 安装（四步）
 
