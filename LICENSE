@@ -1,31 +1,80 @@
-MIT License
+# P2IS 汉化补丁 非商业使用许可协议 v1.0
 
 Copyright (c) 2026 kaimeng114514
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+本许可协议适用于本项目（“P2IS 汉化补丁”，以下简称“本项目”）的全部原创内容，
+包括插件源代码、构建脚本、文档与工具。
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+## 一、许可授予
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+在遵守本协议全部条款的前提下，任何人可以免费：
+
+1. 使用本项目（含在正版游戏上安装、运行）；
+2. 复制、分发本项目的完整或部分内容（仅限非商业用途）；
+3. 修改本项目，并分发修改后的版本（仅限非商业用途）。
+
+## 二、禁止商业使用
+
+**严禁将本项目及其修改版用于任何商业用途**，包括但不限于：
+
+- 出售、出租、付费下载、付费分发本项目或包含本项目的任何打包内容；
+- 将本项目用于商业产品、商业服务或商业演示；
+- 通过本项目直接或间接获取收入（广告分成、捐赠以外的付费墙、平台付费、捆绑销售等）；
+- 将本项目纳入任何以盈利为目的的合集、光盘、硬件或服务中。
+
+## 三、分发条件
+
+分发本项目或其修改版时，必须：
+
+1. 保留本协议全文与原作者署名；
+2. 随附本项目的来源链接（GitHub 仓库地址）；
+3. 若为修改版，须显著注明“已修改”及修改内容概要；
+4. 不得移除或修改致谢部分（原汉化团队名单）。
+
+## 四、第三方内容与权利归属
+
+1. 简体中文文本、汉化数据包（`P2PT_ALL.CPK`）与动画汉化内容来自**原汉化团队**，
+   其版权归原汉化团队所有，使用须遵守原汉化组发布页的说明与约定；
+2. 游戏本体、原作素材、角色与商标版权归 ATLUS / Index Corporation 及其权利方所有；
+3. 本协议仅覆盖本项目作者原创的部分，不改变任何第三方内容的权利归属；
+4. 本项目不提供、也不包含游戏本体，仅提供加载与显示适配补丁。
+
+## 五、无担保
+
+本项目按“现状”提供，不附带任何明示或暗示的担保，包括但不限于适用性、
+可靠性或特定用途适用性的担保。因使用本项目造成的任何直接或间接损失，
+作者不承担责任。
+
+## 六、协议终止
+
+任何违反本协议的行为将自动终止本协议授予的全部权利。违反者须立即停止使用、
+分发并删除本项目的全部副本。
 
 ---
 
-NOTE ON GAME CONTENT
+# P2IS Chinese Patch — Non-Commercial License v1.0
 
-This repository contains no game data. Persona 2: Innocent Sin is a
-trademark and copyright of ATLUS. The analysis tools and documentation here
-only operate on files the user already owns; extracted game assets
-(*.cpk, *.iso, unpacked EBOOT/BOOT binaries) are excluded by .gitignore and
-must never be committed.
+Copyright (c) 2026 kaimeng114514
+
+Permission is granted, free of charge, to use, copy, modify and distribute this
+project and its modified versions **for non-commercial purposes only**, provided
+that this license and the original attribution are retained, the source link is
+included, modifications are clearly marked, and the acknowledgments section is
+kept intact.
+
+**Commercial use is strictly prohibited**, including selling, paid
+distribution, bundling into paid products/services, or any use intended to
+generate revenue.
+
+The Simplified Chinese text, hanization data (`P2PT_ALL.CPK`) and movie
+hanization content are the property of the original hanization team and remain
+subject to their terms. The game, its assets and trademarks belong to ATLUS /
+Index Corporation and their respective owners. This project contains no game
+data.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED. IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR
+OTHER LIABILITY ARISING FROM THE USE OF THE SOFTWARE.
+
+Any violation of this license automatically terminates all rights granted
+hereunder.

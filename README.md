@@ -9,7 +9,7 @@
 > Chinese patch、translation patch、hanhua、PSP CFW plugin
 
 [![Release](https://img.shields.io/github/v/release/kaimeng114514/p2is-psp-chinese-umd-patch)](https://github.com/kaimeng114514/p2is-psp-chinese-umd-patch/releases)
-[![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![License](https://img.shields.io/badge/license-NonCommercial-red)](LICENSE)
 [![Pages](https://img.shields.io/badge/%E4%B8%BB%E9%A1%B5-Pages-orange)](https://kaimeng114514.github.io/p2is-psp-chinese-umd-patch/)
 
 > 项目主页（含截图与安装步骤）：<https://kaimeng114514.github.io/p2is-psp-chinese-umd-patch/>
@@ -134,4 +134,5 @@ CPK 是否在 `ms0:/P2CN/P2PT_ALL.CPK`。
 
 ## 📜 License
 
-MIT（见 [`LICENSE`](LICENSE)）。汉化文本与数据的版权归原汉化组所有。
+**禁止商业使用**（见 [`LICENSE`](LICENSE)）：可免费使用、复制、修改与非商业分发，但严禁出售、付费分发、捆绑销售或任何以盈利为目的的使用；
+修改版须保留署名与本协议，并注明修改。汉化文本与数据的版权归原汉化组所有。
