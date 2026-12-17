@@ -3086,8 +3086,48 @@ p2cn 的 512KB ring 缓冲区**只为 F0141（96 秒 OP）预取**，但 UMD dev
 - 小结：加载状态机 **status 恒为 3（进行中）**，而唯一的推进泵（exec `0x8809800`）
   在等待循环里没被调用。待查：为什么原版能完成（是否原版在这一阶段 tick state=2）。
 
+### 静态分析续 6（2026-12-18 凌晨）
+
+- 修正地址记录：`0x08CC0000-20556`=0x08CBAFB4(tick 状态)，-20568=0x08CBAFA8(下一分支标志)，
+  -20572=0x08CBAFA4，-20580=0x08CBAF9C。卡死现场：0x08CBAFB4=0、0x08CBAFA8=0、0x08CBAFA4=0、
+  0x08CBAF9C=0、0x08CBAFB0=1、0x08CBAFB8=1。
+  ⇒ tick 在 `0x8805154` 走 `0x88051F0`→ 常规路径（未进 `0x884F734`）。
+- `0x884F734` = “ending/credits 过渡”状态机（变量 `0x08CE4B70`：0→`0x8A5616C(0)`、1→`0x8A55FFC`、
+  3→`0x8A56108`、4→清 `0x08CBAFB8`）。卡死时 `0x08CE4B70`=0（与 state_tail 相同）⇒ **未激活**。
+- 其他 tick 函数均不直接调 exec：`0x8809800` 的调用者只有 `0x88098AC`、`0x8822F24`、
+  `0x8853BEC`、`0x88546CC`、`0x88548CC`、`0x88866A0`、`0x88868A0`；
+  `0x8886598`（含 66A0/68A0）的调用者是 `0x884C000`、`0x8869378`、`0x887E4E4`，不在 tick 路径。
+- `0x8822C14`（state 2 分支调用）内部状态 0 分支：`0x8B9659C` → `0x8B964A4(6)`，按返回值 1/2/3 分支。
+
+### 离线验证路线：PPSSPP 远程调试（2026-12-18 凌晨）
+
+- 本机有 PPSSPP 1.17.1：`D:\ds工作区\ppsspp\app\PPSSPPWindows64.exe`。
+  `memstick/PSP/PPSSPP_STATE/NPJH50329_1.01_0.ppst`（12/9）可加载：
+  载入 CN ISO（`--state=...`）后是**七姐妹学园 1F 地图 →（×返回）停车场**的中期进度。
+- `ppsspp.ini` 设 `RemoteDebuggerOnStartup = True` 后，进程监听一个随机端口（本次 56759），
+  HTTP `http://127.0.0.1:<port>/debugger/`；WebSocket `ws://127.0.0.1:<port>/debugger`。
+- 调试协议（WebSocket，JSON）：
+  - `{"event":"game.status"}` / `cpu.status` / `cpu.getAllRegs`
+  - `{"event":"memory.read","address":"0x…","size":N}` → 回 `{"event":"memory.read","base64":"…"}`
+  - `{"event":"memory.write","address":"0x…","base64":"<bytes>"}`
+  - `{"event":"cpu.stepping"}` / `{"event":"cpu.resume"}`（暂停/恢复）
+  - `{"event":"cpu.setReg","category":0,"register":N,"value":U}`（N=31 ra、32 pc）
+  - `{"event":"input.buttons.press","button":"cross","duration":8}`（vblanks；也可 send 设按键位）
+  - `{"event":"gpu.buffer.screenshot"}` → `{width,height,uri}`（需 stepping）
+  - 服务器还会推 `log` / `input.analog` 等事件（可忽略）。
+- 用调试器做过：
+  - 读 `0x08E57EC4`(主状态) 当时 =1，`0x08CE55F8`=1，`0x08CBBEE4`(加载器状态)=0；
+  - 把 `0x08E57EC4`/`0x08CE55F8` 写成 6，**没有**切到片尾 handler
+    （现场栈证明当前 handler 是表项 idx1=0x088D3F04，即野外 handler，且它是阻塞循环）；
+  - 用 `cpu.setReg` 直接设 pc=0x8854404（片尾启动）、ra=0x8854860、a0=0x8854404 时，
+    出现 `cpu.exception`（pc 变 0x04010002）——说明这种“硬跳”方式需要更谨慎的上下文准备（待改进）。
+- 用途（下一步）：若能让 CN ISO 跑进片尾，就能区分“CN 数据/构建问题”与“插件/环境问题”；
+  也可借此测试已备的修复方案。
+
 ### 下一步（静态，暂不动实机，2026-12-18 起）
 
-1. 用场景表偏移切分 `event.bin`，找引用 F0158 / 片尾命令的场景 ⇒ 得到片尾场景索引；
-2. 找片尾开始 / credit 加载相关代码与命令处理，确认是否存在大分配失败路径；
-3. 评估**轻量插件**（ring 按需分配/播完释放，降低 ~512KB 占用）作为验证方案。
+1. （离线验证）PPSSPP：找更稳的进入片尾方式（合法状态切换入口/正确调用上下文），
+   确认 **CN ISO 本身** 能否通过片尾加载 —— 区分“CN 数据问题”与“插件/环境问题”；
+2. （静态）查清 CRI 流状态 3→2 的推进路径（exec 泵假设能否成立），解释原版为何能完成；
+3. 准备可上机验证的修复候选：轻量插件（ring 按需/减容/换分区）、等待循环补 exec 泵、
+   以及 credit.bin 数据对照（JP 版/重压）实验。
