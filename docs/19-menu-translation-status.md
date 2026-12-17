@@ -3413,6 +3413,15 @@ A9VG「STAFF 后全黑+对话属正常」；PPSSPP 论坛某些 `.cso` 在结局
   （0x8B95E9C = sceKernelDelayThreadCB）——不是执行处理函数。
   CriFs 内部很多等待循环在用 `0x8A7CA8C(10)` 之类的延时。
 
+### 静态分析续 26：状态处理细节（2026-12-18 凌晨）
+
+- `0x880A344` state3 处理（读 0x8A7510C 拿 status）：
+  - status==2 → state=4（→ 后续 return 1 完成）
+  - status==3 → 直接 return 0（继续等）
+  - 其他 → 调 `0x8A64874`（内部调 `0x8A7C4EC` 后返回 0；用途待确认，疑似重置/中止加载器），
+    再 `sceKernelDelayThreadCB(10000)` 后 return 0
+- ⇒ 只有 2 被当作完成；3 被当作“还在等”，不做任何处理。
+
 ### 下一步（静态，暂不动实机，2026-12-18 起）
 
 1. 查“为何出 ERROR / 原版为何能过”；
