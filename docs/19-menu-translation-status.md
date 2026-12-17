@@ -3275,9 +3275,34 @@ p2cn 的 512KB ring 缓冲区**只为 F0141（96 秒 OP）预取**，但 UMD dev
   - 另有经 libc 类（0x8B7xxxx）的路径（不重要）。
 - ⇒ 正常 tick（state=0）到 CRI 的唯一通道仍是 state 2 分支；而现场 state=0。
 
+### 静态分析续 18：HLE 名称解码（PPSSPP hle.func.list）（2026-12-18 凌晨）
+
+用 PPSSPP 调试器 `hle.func.list` 把常用 stub 解出名字：
+
+| 地址 | 名称 |
+|---|---|
+| 0x8B96394 | scePowerSetClockFrequency(266,266,133)（主循环每轮、片尾初始化都调） |
+| 0x8B9604C | sceDisplayGetVcount（就是那个“计时循环”） |
+| 0x8B964AC | sceUmdCheckMedium |
+| 0x8B964B4 | sceUmdWaitDriveStatCB |
+| 0x8B964D4 | sceUmdActivate |
+| 0x8B964C4 | sceUmdGetDriveStat |
+| 0x8B95E9C | sceKernelDelayThreadCB |
+| 0x8B95C5C | sceKernelRegisterSubIntrHandler |
+| 0x8B95DDC | sceKernelCreateCallback |
+| 0x8B95E34 | sceKernelCheckCallback |
+| 0x8B9638C | scePowerRegisterCallback |
+| 0x8B96034 | sceDisplayWaitVblankStartCB |
+| 0x8B96504/51C/59C | sceUtilityGamedataInstallInitStart / ShutdownStart / GetStatus |
+
+- `0x8822C14`（tick state2 分支里的函数）实际是 **sceUtilityGamedataInstall***（安装 UI 流程），
+  与片尾无关。
+- **CRI 库（0x8A72xxx）会 sceKernelCreateCallback（0x8A72898/C8）并调 sceKernelCheckCallback
+  （0x8A72A0C/A30）**；CRI 初始化（0x88096B8）还会调 scePowerRegisterCallback。
+
 ### 下一步（静态，暂不动实机，2026-12-18 起）
 
 1. 重点转向“**进入 state 6 之前**”的流程（结局是否预加载 credit.bin / 设置某前置条件）；
-2. （静态）查清 CRI 流状态 3→2 的推进路径（`0x8A64228` 如何被调用）；
+2. （静态）查清 CRI 流状态 3→2 的推进路径（含 callback / worker 线程的触发方式）；
 3. 准备可上机验证的修复候选：轻量插件（ring 按需/减容/换分区）、等待循环补 exec 泵、
    以及 credit.bin 数据对照（JP 版/重压）实验。
