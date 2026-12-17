@@ -3300,6 +3300,15 @@ p2cn 的 512KB ring 缓冲区**只为 F0141（96 秒 OP）预取**，但 UMD dev
 - **CRI 库（0x8A72xxx）会 sceKernelCreateCallback（0x8A72898/C8）并调 sceKernelCheckCallback
   （0x8A72A0C/A30）**；CRI 初始化（0x88096B8）还会调 scePowerRegisterCallback。
 
+### 静态分析续 19：PPSSPP dump 对比与 4272/4284/4288 实验（2026-12-18 凌晨）
+
+- 把 PPSSPP 强制片尾卡住态的 16MB 内存（`snaps/ppsspp_credits_stall.mem`，基址 0x08800000）
+  与 PSP `credits_dump.mem` 做 diff：总差异约 47%（主要在堆区，运行时不同）；
+  低 4MB 仅约 12k 字节差异（多在 0x08800000–0x08804000 的零碎区，未发现明确线索）。
+- 实验：在 PPSSPP 强制流程里补上 PSP 的三个差异字段
+  （`4272=0x088E6E9C`、`4284=6`、`4288=8`）后再进入片尾：
+  loader 仍 3、status 仍 3 → **这三处残留不是缺失的前置条件**。
+
 ### 下一步（静态，暂不动实机，2026-12-18 起）
 
 1. 重点转向“**进入 state 6 之前**”的流程（结局是否预加载 credit.bin / 设置某前置条件）；
