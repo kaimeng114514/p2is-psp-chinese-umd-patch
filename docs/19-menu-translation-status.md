@@ -3364,8 +3364,24 @@ A9VG「STAFF 后全黑+对话属正常」；PPSSPP 论坛某些 `.cso` 在结局
       备好的做法见 `续9`），验证是否数据相关（注意会失去中文版片尾名单）。
 3. 我们这边还需要（若用户方便）：一张黑屏时的截图、或确认“是否有帧循环/声音”。
 
+### 静态分析续 22：确认 CRI File System 2.20；status=3 可能是 ERROR（2026-12-18 凌晨）
+
+- EBOOT 内的可读字符串：
+  - **`CRI File System/PSP Ver.2.20.10 Build:Apr 13 2010 17:53:19`**
+  - CRI CPK Analyzer/PSP 0.99.00、CRILAYLA、CRI LLDECOMP3、CRI Thread/Timer/Critical Section、
+    CRI UTF Retriever、CRI C Runtime Wrapper、`criFsLoader_Create` 等
+  ⇒ 我们研究的“流/加载器”就是 **CriFs（CRI File System）**。
+- CRI 官方枚举 `CriFsLoaderStatus { CRIFSLOADER_STATUS_STOP, LOADING, COMPLETE, ERROR }`
+  （按顺序为 0/1/2/3）⇒ 一直见到的 **status=3 可能是 ERROR（加载出错）**。
+- 而游戏 state3 处理是「2→完成；**3→继续等待**；其他→延时」⇒ 如果 3 是 ERROR，游戏会**死等**！
+- **新主线假设**：通关后片尾加载 credit.bin **出错（3=ERROR）**，游戏把 ERROR 当成“进行中”→无限等待→黑屏。
+- 待解决：**为何出错**？（文件/CPK 绑定、读取出错、id 查找失败、CRC 等）
+- 注意：PPSSPP 强制态（连 JP 构建）也得到 3 —— 可能“强制进入”环境本就出错，或枚举映射需再证；
+  需要用**正常游戏里成功的加载**来对照确认 2/3 的含义。
+- CPK TOC 的 `CRC` 字段与 crc32(存储数据)/crc32(解压数据) 都对不上（算法未知）。
+
 ### 下一步（静态，暂不动实机，2026-12-18 起）
 
-1. 重点转向“**进入 state 6 之前**”的流程（结局是否预加载 credit.bin / 设置某前置条件）；
-2. （静态）查清 CRI 流状态 3→2 的推进路径（含 callback / worker 线程的触发方式）；
+1. 查“为何出 ERROR”（CPK 绑定 / 文件读取 / id 查找 / 错误码记录位置）；
+2. 用正常游戏里成功的加载对照确认 status 2/3 语义；
 3. 准备可上机验证的修复候选（见上）。
