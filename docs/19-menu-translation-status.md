@@ -3964,7 +3964,18 @@ A9VG「STAFF 后全黑+对话属正常」；PPSSPP 论坛某些 `.cso` 在结局
   说明“0x8C1CEA4”这个表位置假设可能不成立。
 - 待查：`0x6801EA66` 是什么（是否 PPSSPP 对某类指令的替换？），以及真实跳转表位置。
 
+### 静态分析续 83：0x6801xxxx 的来源（2026-12-18 下午）
+
+- 干净运行中读多个函数入口（0x8804000、0x880A344、0x880A5D4、0x8A74DCC、0x8A74C8C）：
+  第一个字都是 **0x6801xxxx**（每次运行不同；其余字节与 pspsys.bin 一致）；
+  而 0x8A574DC、0x8A7AA64 等正常。
+- ppsspp.ini 里 `FunctionReplacements=True`，改为 False 后重启 → **0x6801xxxx 仍在**（值变了）。
+- 没有持久化断点文件；[Debugger] 段只是窗口位置。
+- ⇒ 0x6801xxxx 像是 PPSSPP 内部（HLE/替换）写在函数入口的标记，**CN/JP 都有，不是本 bug 的原因**
+  （也解释了此前“改代码后读出 0x6801xxxx”的现象）。
+- ppsspp.ini 已恢复 FunctionReplacements=True。
+
 ### 下一步
 
-- 弄清运行时该指令的语义/来源；必要时以运行内存为准重新定位状态机表。
+- 回到主线：找 CN 版数据/CPK 导致 status=3 的具体差异（还是未解）。
 
