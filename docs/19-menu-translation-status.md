@@ -3975,7 +3975,16 @@ A9VG「STAFF 后全黑+对话属正常」；PPSSPP 论坛某些 `.cso` 在结局
   （也解释了此前“改代码后读出 0x6801xxxx”的现象）。
 - ppsspp.ini 已恢复 FunctionReplacements=True。
 
+### 静态分析续 84：TocCrc / 头部额外字段（2026-12-18 下午）
+
+- CN CPK 的 TocCrc 改为 JP 值 → **仍 3**（无效）。
+- CPK 头部 0x000–0x800 逐字节对比：6 处差异：
+  - 0xf3 ContentSize、0x107 TocCrc、0x10f EtocOffset、0x147/0x14f Enabled 两字段、
+  - **0x2e8：JP=0x2FEED650，CN=0**（在 header UTF 结束 0x2E0 之后的额外 dword，含义未知）。
+- 把 CN 的 0x2E8 填成 0x2FEED650 → **仍 3**（无效）。
+- ISO 已恢复（TOC==CN CPK）。
+
 ### 下一步
 
-- 回到主线：找 CN 版数据/CPK 导致 status=3 的具体差异（还是未解）。
+- 继续找 CN 版差异（剩余差异集中在 TOC 的 offset/size 及数据本身）。
 
