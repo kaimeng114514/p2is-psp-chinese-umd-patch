@@ -16,14 +16,14 @@
 
 ## 📥 下载
 
-**最新发布版（v1.3）**：
-[GitHub Releases](https://github.com/kaimeng114514/p2is-psp-chinese-umd-patch/releases/tag/v1.3)
-→ `P2IS_CN_v1.3.zip`（约 387 MB，解压后约 509 MB）
+**最新发布版（v1.4）**：
+[GitHub Releases](https://github.com/kaimeng114514/p2is-psp-chinese-umd-patch/releases/tag/v1.4)
+→ `P2IS_CN_v1.4.zip`（约 387 MB，解压后约 509 MB）
 
 包内：`p2cn.prx`（插件 v319）、`P2PT_ALL.CPK`（汉化数据包）、`movie/`（18 个中文动画）、
 `README.txt`、`SHA256SUMS.txt`
 
-> v1.2 / v1.1 / v1.0 仍可在 Releases 页面下载。
+> v1.3 / v1.2 / v1.1 / v1.0 仍可在 Releases 页面下载。
 
 ## ✨ 汉化范围
 
@@ -137,10 +137,10 @@ CPK 是否在 `ms0:/P2CN/P2PT_ALL.CPK`。
 确认使用发布包内的 CPK（原始页序），并先只保留 `p2cn.prx` 一个游戏插件测试。
 
 **Q：通关后、进入制作人员名单时黑屏卡死？**
-**已知问题（v1.3 尚未修复，调查中）**：最终 boss 后最后一个结局动画 F0158 播放完毕后，
-正常应立刻进入片尾制作人员名单；目前会停在黑屏（无 BGM、按键无反应）。
-已确认不是缺文件/漏数据，详细现场记录与排查进度见
-[`docs/19` §83](docs/19-menu-translation-status.md)。
+**已修复（v1.4）**：最终 boss（奈亚拉托提普）后最后一个结局动画播完、进入片尾制作人员名单时
+此前会停在黑屏（无 BGM、按键无反应）。原因：汉化数据包中 `credit.bin` 的压缩数据流不被
+游戏内 CRI 解码器接受（加载返回 status=3），改用合规编码器重压缩同一内容后加载恢复正常。
+详细排查记录见 [`docs/19` §83](docs/19-menu-translation-status.md)（续106 为修复结论）。
 
 **Q：会影响存档吗？**
 不会。插件只修改运行时内存，不改 UMD 与存档，存档格式与日版一致。
