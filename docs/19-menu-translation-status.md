@@ -3826,7 +3826,20 @@ A9VG「STAFF 后全黑+对话属正常」；PPSSPP 论坛某些 `.cso` 在结局
   - JP：EnabledPackedSize=523,720,022；EnabledDataSize=511,582,576 = sum(FileSize)+sum(ExtractSize) 精确相等
   - ⇒ CN 的 header 数值不像正常算法（重打包工具可能算错）。
 
+### 静态分析续 68：交叉组合实验（2026-12-18 下午）
+
+| {CPK, credit 数据} | 结果 |
+|---|---|
+| CN CPK + CN 数据(原始) | 3 |
+| CN CPK + JP 数据 + JP CRC | 3（已换成 JP 数据并**逐字节校验**生效） |
+| **JP CPK + JP 数据(原始)** | **2 ✅** |
+| JP CPK + CN 数据 + CN CRC | 3 |
+
+- ⇒ **只有“纯 JP”成功**；JP 基础上任何改动都变 3；
+- 这不像“CN 数据坏”或“CN CPK 坏”的单一原因，更像是**某种全局一致性校验**，
+  或之前的某些改动/状态未还原干净。
+- ISO 已恢复 CN 原始（TOC==CN CPK，credit 数据/CRC 已还原）。
+
 ### 下一步
 
-- 查 CN CPK header 这些字段是否有影响（能否通过改 header 让加载成功）；
-- 或继续对比 CN/JP CPK 其它结构差异。
+- 验证是否有全局校验（TocCrc/内容 hash 等）或回溯 ISO/状态还原是否干净。
