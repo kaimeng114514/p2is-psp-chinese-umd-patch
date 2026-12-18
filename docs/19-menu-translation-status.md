@@ -4170,8 +4170,29 @@ A9VG「STAFF 后全黑+对话属正常」；PPSSPP 论坛某些 `.cso` 在结局
   （例如：payload 的字节序/对齐、FileSize 语义、或真正的内容层次）。
 - ISO 已恢复（TOC==CN CPK）。
 
+### 静态分析续 106：**真因确认 + 修复成功**（2026-12-18 下午）
+
+- 关键更正：CPK 条目的实际数据位置 = **FileOffset + 0x800**（之前按“相对 ContentOffset”理解是错的）。
+  - 验证：credit 在 0x905E800 处正好是 `CRILAYLA` 头（decomp=528,960、comp=107,100；
+    16+107,100+256 = 107,372 = FileSize）；cricodecs 解析出的 file_offset=151,382,016 也一致。
+- **用正确位置重做**：CN CPK 的 0x905E800 换成 JP 的整条 credit 数据（107,372B）→ **status=2**。
+  ⇒ 真因就是 CN 的 credit.bin 压缩数据（CRI 解码器不接受它）。
+- 用 PyPI 包 `cricodecs`（1.2.0）：
+  - 它**能解出** CN credit 的正确内容（528,960B，头 `13000000 d0c40000…`；与 `*(sp)` 加载后的结构头一致）；
+  - 用它的压缩器把该内容重压：**107,104 字节**（`CRILAYLA`头 + payload 106,832 + prefix 256）。
+  - 把这条流写回 CN CPK 的 0x905E800，并把 TOC 的 FileSize（0xA24）改为 107,104（其余不变）：
+    → **status=2 成功！片头/制作名单画面显示正常（用户确认“这就是我要的效果”）**。
+- 修复后的 CPK 存为 `D:\ds工作区\p2umd\work\cn_P2PT_ALL_creditfix.cpk`
+  （与原件同大小 253,613,232；差异仅 TOC FileSize 与 0x905E800 起的压缩流）。
+- 修复前/后差异：744 段，全部在 FileSize 与 0x905E800–0x90789xx 的 credit 流内。
+
+### 结论
+
+- **真因**：汉化版 `credit.bin` 的 CRILAYLA 压缩流不被游戏内 CRI 解码器接受
+  ⇒ 片尾/制作名单加载得到 status=3（ERROR）→ 黑屏。
+- **修复**：用合规编码器（cricodecs）重压同一内容，替换 `P2PT_ALL.cpk` 里 credit 的流并更新 FileSize。
+
 ### 下一步
 
-- 从原始 JP 流的“结构”反推正确布局：例如看 stream 的末尾/开头是否与 payload 对齐；
-- 或找能正常工作的 CPK 打包器（CriPakTools-mod 的打包代码）看它的写出方式。
+- 把此修复纳入发布流程（脚本/打包）；可验证：修复后加载 status=2、画面正常。
 
