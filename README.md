@@ -8,11 +8,11 @@
 > 完整通关运行测试过。考虑到 PSP 型号和破解系统版本众多，不保证每一位玩家的机器
 > 100% 可用，因此本项目仍标注为**实验性**。
 
-[![Release](https://img.shields.io/github/v/release/kaimeng114514/p2is-psp-chinese-umd-patch)](https://github.com/kaimeng114514/p2is-psp-chinese-umd-patch/releases)
+[![Release](https://img.shields.io/github/v/release/kaimeng114514/psp-persona-2-innocent-sin-jp-retail-umd-chinese-patch-plugin)](https://github.com/kaimeng114514/psp-persona-2-innocent-sin-jp-retail-umd-chinese-patch-plugin/releases)
 [![License](https://img.shields.io/badge/license-NonCommercial-red)](LICENSE)
-[![Pages](https://img.shields.io/badge/%E4%B8%BB%E9%A1%B5-Pages-orange)](https://kaimeng114514.github.io/p2is-psp-chinese-umd-patch/)
+[![Pages](https://img.shields.io/badge/%E4%B8%BB%E9%A1%B5-Pages-orange)](https://kaimeng114514.github.io/psp-persona-2-innocent-sin-jp-retail-umd-chinese-patch-plugin/)
 
-> 项目主页（含截图与安装步骤）：<https://kaimeng114514.github.io/p2is-psp-chinese-umd-patch/>
+> 项目主页（含截图与安装步骤）：<https://kaimeng114514.github.io/psp-persona-2-innocent-sin-jp-retail-umd-chinese-patch-plugin/>
 
 ## ⚠️ 免责声明
 

@@ -2757,7 +2757,7 @@ PPSSPP 是软件解码，所以完全正常——这解释了此前所有矛盾�
 
 ### 发布内容
 
-- Release：<https://github.com/kaimeng114514/p2is-psp-chinese-umd-patch/releases/tag/v1.2>
+- Release：<https://github.com/kaimeng114514/psp-persona-2-innocent-sin-jp-retail-umd-chinese-patch-plugin/releases/tag/v1.2>
 - 资源：`P2IS_CN_v1.2.zip`（406.5 MiB，426,273,158 字节，asset id 871157493）
 - 包含：插件 `p2cn_v317.prx`、动画 `movie/*.pmf`（19 个，F0141 为 CBR 修复版）、
   `P2PT_ALL.CPK`、README、SHA256SUMS
