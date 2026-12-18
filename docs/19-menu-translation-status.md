@@ -4130,8 +4130,18 @@ A9VG「STAFF 后全黑+对话属正常」；PPSSPP 论坛某些 `.cso` 在结局
 - ISO 已恢复（TOC==CN CPK）。
 - 待办：用这个正确语义重新审视 CN/JP 内容，并考虑移植 CriCodecs 的压缩器（自带 roundtrip 校验）。
 
+### 静态分析续 102：按 CriCodecs 布局重压缩（2026-12-18 下午）
+
+- 我写了 Python 版 CriCodecs 式编码器（bitwriter MSB-first、encode_match_length、整体反转布局）。
+  - 修了一个 bug：候选匹配要排除 position−candidate<3（否则 13 位 offset 会变负）。
+  - 修好后对 528,960 字节内容**往返一致**。
+- 但把这份流放进 CN CPK slack 后，游戏加载仍是 **status=3**。
+- 另外，用 CriCodecs 的“prefix+body、写到 index 256 停”模型解**原始 JP 流**也会越界
+  （ri=532,266 > 528,960）→ 说明我对 prefix/body 布局的理解仍不对。
+- ISO 已恢复（TOC==CN CPK）。
+
 ### 下一步
 
-- 按正确语义重算 CN/JP 内容并对比；
-- 移植 CriCodecs 的 compress（encode_body）来做合规重压缩。
+- 先把 prefix/body/停止边界的真实语义搞对（用原始 JP 流做校验）；
+- 再重压缩。
 
