@@ -3931,6 +3931,15 @@ A9VG「STAFF 后全黑+对话属正常」；PPSSPP 论坛某些 `.cso` 在结局
 - FileOffset 是直接偏移：两版在各自 FileOffset 处都是 `607d5cb9…`（CRILAYLA 开头），加 ContentOffset 0x3800 后的位置不是（排除“要加 ContentOffset”的猜测）。
 - CN CPK + CN 数据、只把 CRC 改成 JP 的值 → **仍 status=3**（再次确认 CRC 不影响）。
 
+### 静态分析续 80：重复 ID & 启动加载（2026-12-18 下午）
+
+- CN/JP 的 TOC 都没有重复 file_id（3000 唯一）；两者都有重名 `card.bin`×2（共同点）。
+- 用 CPU 断点在 `0x880A5D4` 记录启动→标题期间的加载调用（12s）：**没有任何命中**
+  ⇒ 启动加载不走这个入口（该入口是片尾之类特定调用用的）。
+- 调试器协议确认：`cpu.getAllRegs` 返回 categories[0].uintValues，
+  顺序含 zero,at,v0,v1,a0,…（可用于断点处取寄存器）。
+
 ### 下一步
 
-- 继续找 CN 版“纯 CN 数据 + CN CPK 仍坏”的原因（交叉实验的矛盾尚未解开）。
+- 找 status=3 的来源的其他手段（如断点命中时读寄存器）。
+
