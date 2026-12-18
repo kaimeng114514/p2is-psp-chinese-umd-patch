@@ -3991,7 +3991,14 @@ A9VG「STAFF 后全黑+对话属正常」；PPSSPP 论坛某些 `.cso` 在结局
 - 两版 TOC 都没有文件区间重叠。
 - ISO 目录记录（P2PT_ALL.cpk）：LBA 0x85B6F、大小 253,613,232，与 CN CPK 一致。
 
+### 静态分析续 86：JP CPK 改 CN header 字段（2026-12-18 下午）
+
+- 拿 JP CPK，只把 header 的 ContentSize/TocCrc/Enabled×2/0x2e8 改成 CN 的值 → **仍然成功（status=2）**。
+- ⇒ 这些 header 字段**完全无关**。
+- 剩余嫌疑：TOC 中其它行、以及其它文件的数据。
+- ISO 已恢复（TOC==CN CPK）。
+
 ### 下一步
 
-- 继续找 CN 版差异；剩余差异只剩 TOC 中其它行 / 数据。
+- 只剩 TOC 其它行 / 其它数据两条路；考虑逐段替换之类的思路。
 
