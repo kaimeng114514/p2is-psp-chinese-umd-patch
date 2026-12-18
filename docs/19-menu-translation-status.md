@@ -3539,8 +3539,18 @@ A9VG「STAFF 后全黑+对话属正常」；PPSSPP 论坛某些 `.cso` 在结局
 - 已恢复改动的两条指令（0x24040BB8、0x36281240）；`exresume` 无效。
   ⇒ 设备目前停在异常状态，需要 reset 才能继续游戏。
 
-### 下一步（需用户决定）
+### 静态分析续 39：credit.bin TOC 行与内存假设（2026-12-18）
 
-1. 是否需要重置 PSP（用户此前反对重启；代价需确认）；
-2. 继续查“credit.bin 为何加载失败”（CN 数据 vs 大小；可换 JP 数据对照/PPSSPP 对照）；
-3. 修复方案（强写 status=2 或换数据等）。
+- JP/CN 的 credit.bin TOC 行字段完全一致（FileName/FileSize/ExtractSize/ID/UserString），
+  仅 FileOffset 与 CRC 不同；CRC 算法仍未找到匹配变体。
+- 加载器 0x880A344 自身无分配调用；CRI 创建流函数 0x8A736C8 内有 `jalr v1` 回调
+  （可能是内存分配器回调）。
+- **新假设候选：内存不足 → 分配 528,960B 失败 → status=3（ERROR）**
+  - 支持：冻结时可用内存仅 **205,568**；小文件 advcg(3,760B) 成功、credit(528,960B) 失败。
+  - 反证：内存里有 480KB 解码残片（说明分配/解码曾部分进行）。
+  - 待验：实机复测（如释放 p2cn 的 512KB ring 后再试）。
+
+### 下一步（等待实机重连）
+
+- 用户已重启 PSP（reset）；usbhostfs 仍在 “waiting for device”，需用户从 XMB 启动游戏加载 psplink。
+- 重连后：验证内存假设（释放 ring / 测试大文件加载）、确认 credit.bin 失败原因。
