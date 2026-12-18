@@ -4098,7 +4098,18 @@ A9VG「STAFF 后全黑+对话属正常」；PPSSPP 论坛某些 `.cso` 在结局
 - 对照确认：**“文字能否显示”与“压缩/未压缩路径”有关**。
 - ISO 已恢复（TOC==CN CPK）。
 
+### 静态分析续 99：移植 CRILAYLA 压缩器（2026-12-18 下午）
+
+- 找到 KenTse 的 CRIcompress（C）实现（wmltogether/CriPakTools 的 LibCRIComp.cpp），
+  数据取自 kamikat/cpktools 的 crilayla.py 做交叉参考。
+- 用 Python 移植（哈希加速的 LZ77，窗口 8194）：
+  - 对 CN 内容压缩：comp=121,428 + trailer 256（源尺寸 528,960）；
+  - 用我们的解压器往返：长度对（528,704=528,960−256）但**最后一个字节差 1**（out …01 vs src …00）。
+- 把**JP 内容**用该压缩器重新压缩（121,732B 流）放进 CN CPK 的 slack 区（扩 ISO 目录）→
+  **CRI 仍 status=3**（拒绝）⇒ 我的移植在收尾或细节上还有问题（或该实现与真实解码器有差异）。
+- ISO 已恢复（TOC==CN CPK）。
+
 ### 下一步
 
-- 继续找 CN 压缩流被 CRI 拒绝的原因（这是正题）；未压缩路径丢文字的问题可作旁证。
+- 修正 Python 压缩器的收尾 bit 处理（对照 C 代码逐行模拟），再测 JPEG 内容流；通过后再对 CN 内容做。
 
