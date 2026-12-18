@@ -76,6 +76,19 @@
 | 地图帮助图例 | <img src="docs/screenshots/map-legend.png" width="260"> |
 | **剧情/片头动画字幕** | <img src="docs/screenshots/opening-movie.png" width="260"> |
 
+## ❓ 已知问题
+
+**Q：装了金手指插件（CheatMaster Fusion）但游戏内按音符键呼不出菜单？**
+
+已排查：不是 p2cn 汉化插件的问题；**与 CheatMaster 冲突的插件可能不止一个**（目前已知 psplink 调试插件会冲突）。
+请检查 `GAME.TXT` 里加载的其它插件并逐个禁用排查；正常游玩时不要在 `GAME.TXT` 里加载 `psplink.prx`。
+实测 p2cn.prx + prxshot + CheatMaster.prx 可同时在游戏内正常工作。
+（调试时才临时加 psplink，用完注释掉即可。）
+
+**Q：播放过场动画时用截图插件截图会卡死？**
+
+**注意**：播放过场动画时**不要使用截图插件（如 PRXshot）截图**，否则会导致游戏卡死。
+
 ## 🔧 安装（四步）
 
 1. `p2cn.prx` → `ms0:/seplugins/p2cn.prx`
@@ -107,19 +120,6 @@
 - [`docs/`](docs/) — 逆向分析、实验记录、版本索引
 - [`tools/`](tools/) — CPK 解析、存档解压、差异对比等脚本
 - [`release/v1.0`](release) — 发布说明（二进制见 Releases）
-
-## ❓ 已知问题
-
-**Q：装了金手指插件（CheatMaster Fusion）但游戏内按音符键呼不出菜单？**
-
-已排查：不是 p2cn 汉化插件的问题；**与 CheatMaster 冲突的插件可能不止一个**（目前已知 psplink 调试插件会冲突）。
-请检查 `GAME.TXT` 里加载的其它插件并逐个禁用排查；正常游玩时不要在 `GAME.TXT` 里加载 `psplink.prx`。
-实测 p2cn.prx + prxshot + CheatMaster.prx 可同时在游戏内正常工作。
-（调试时才临时加 psplink，用完注释掉即可。）
-
-**Q：播放过场动画时用截图插件截图会卡死？**
-
-**注意**：播放过场动画时**不要使用截图插件（如 PRXshot）截图**，否则会导致游戏卡死。
 
 ## 📜 License
 
