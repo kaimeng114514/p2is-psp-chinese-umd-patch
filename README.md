@@ -112,8 +112,8 @@
 
 **Q：装了金手指插件（CheatMaster Fusion）但游戏内按音符键呼不出菜单？**
 
-已排查：不是 p2cn 汉化插件的问题，而是 **psplink（调试插件）与 CheatMaster 冲突**。
-正常游玩时请不要在 GAME.TXT 里加载 psplink.prx；
+已排查：不是 p2cn 汉化插件的问题；**与 CheatMaster 冲突的插件可能不止一个**（目前已知 psplink 调试插件会冲突）。
+请检查 `GAME.TXT` 里加载的其它插件并逐个禁用排查；正常游玩时不要在 `GAME.TXT` 里加载 `psplink.prx`。
 实测 p2cn.prx + prxshot + CheatMaster.prx 可同时在游戏内正常工作。
 （调试时才临时加 psplink，用完注释掉即可。）
 
