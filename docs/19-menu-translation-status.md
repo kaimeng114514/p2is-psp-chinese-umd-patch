@@ -4009,7 +4009,23 @@ A9VG「STAFF 后全黑+对话属正常」；PPSSPP 论坛某些 `.cso` 在结局
 - PPSSPP memstick 的 `PLUGINS` 与 `GAME` 目录都是空的 → **没有加载任何插件**。
   ⇒ PPSSPP 对照（JP 成功 / CN 失败）是纯 ISO 数据的结果，与 p2cn 插件无关。
 
+### 静态分析续 89：**重大更正——FileOffset 是相对 ContentOffset 的**（2026-12-18 下午）
+
+- 发现：TOC 的 FileOffset 是**相对内容区**的（cpk_toc.read() 用 `content_offset + offset` 才是对的）。
+  - 验证：CN CPK 在 **content_offset(0x3800) + FileOffset(0x905E000) = 0x9061800** 处解码得到
+    528,960 字节、头 `0909097b7b4d2201…`（**真正的 CN credit 内容**）；
+    而在“绝对 FileOffset” 0x905E000 处解码得到的是 `ffff…d8d8…` 垃圾。
+- ⇒ **之前所有“数据替换/未压缩”实验都改错了位置（差 0x3800）**，而且写偏的 107,372 字节还覆盖了
+  真数据与邻近区——这就解释了“CN 数据坏 & CN CPK 坏”的矛盾，那些结论全部作废。
+- **重做关键实验（正确偏移）**：
+  - CN CPK + JP credit 数据（写到 0x9061800）→ **status=2，成功！**
+  - ⇒ **真凶就是 CN 的 credit.bin 压缩数据**（CPK 本身没问题）。
+- 未压缩尝试（按正确语义：FileOffset=place−0x3800、FileSize=ExtractSize=528,960、
+  数据放 place=252,540,928）→ 仍 3（需再查）。
+- ISO 已恢复（TOC==CN CPK）。
+
 ### 下一步
 
-- 只剩 TOC 其它行 / 其它数据两条路；考虑逐段替换之类思路。
+- 分析 CN credit 压缩流为何不被 CRI 接受（对比 JP 流；找合规重压缩方案）；
+- 或用正确语义重试“未压缩存储”等修复路径。
 
