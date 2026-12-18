@@ -3807,6 +3807,14 @@ A9VG「STAFF 后全黑+对话属正常」；PPSSPP 论坛某些 `.cso` 在结局
   - TocCrc 不同（正常）
 - ISO 已恢复（TOC == CN CPK）。
 
+### 静态分析续 66：CN/JP CPK 全 TOC 对比（2026-12-18 下午）
+
+- 逐行对比 CN 与 JP 的 CPK TOC（135 个）：
+  - CN 是**整体重新打包**：大量文件的 size/offset 都不同（重新压缩过，大小有差，如 cm_menu CN 74,810 vs JP 72,904）；
+  - credit 行与 JP 只差 offset 与 CRC（FileSize 107,372 / ExtractSize 528,960 相同）。
+- 结合续65：CN ISO 里换成 JP 数据+JP CRC 仍失败、JP ISO 成功 ⇒
+  失败与 credit 数据/CRC 无关，**CN 版另有差异**（EBOOT 改动 或 CN CPK 的 header/结构）。
+
 ### 下一步
 
-- 对比 CN vs JP 的 EBOOT（加载/片尾路径）与 CPK header 字段；找出 CN 版特殊处。
+- 对比 CN vs JP 的 EBOOT（重点在加载/片尾路径）或 CPK 结构字段，找 CN 版特殊处。
