@@ -3922,7 +3922,15 @@ A9VG「STAFF 后全黑+对话属正常」；PPSSPP 论坛某些 `.cso` 在结局
 - ⇒ 之前看到的 0/1 写入可能是 PPSSPP memcheck 对 memset 的替换动作。
 - “写 3”仍未被捕获（每次断点暂停会改变时序，值停在 1）。
 
+### 静态分析续 79：原始 ISO 核对 & 再验 CRC（2026-12-18 下午）
+
+- 用户上传的 ISO 与 Downloads 那份 **sha256 完全相同**（9A287915…）：同一文件，无新版本。
+- 工作区 `cn_P2PT_ALL.cpk` 与**原始 ISO 内的 CPK 区域 sha256 相同**（490d6c6c…）→ 工作 CPK 未被污染。
+- Downloads 整个 ISO 的 sha256 也与原始相同 → 这一路改过的字节都已还原干净。
+- credit 行原始字节（CPK 0xA20–0xA3F）：CN/JP 只有 **FileOffset** 与 **CRC** 两处不同，其余（FileSize 0x1A36C、ExtractSize 0x81240、ID 0xBB8、0x00000102 等）一致。
+- FileOffset 是直接偏移：两版在各自 FileOffset 处都是 `607d5cb9…`（CRILAYLA 开头），加 ContentOffset 0x3800 后的位置不是（排除“要加 ContentOffset”的猜测）。
+- CN CPK + CN 数据、只把 CRC 改成 JP 的值 → **仍 status=3**（再次确认 CRC 不影响）。
+
 ### 下一步
 
-- 换方式抓“写 3”（如在 0x08E4CA14 或不同地址、或缩短/减少断点命中）；
-- 弄清 0x8A7AA64 这个赋值函数被谁以 3 调用。
+- 继续找 CN 版“纯 CN 数据 + CN CPK 仍坏”的原因（交叉实验的矛盾尚未解开）。
