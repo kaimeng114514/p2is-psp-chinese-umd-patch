@@ -1,5 +1,19 @@
 # 女神异闻录2 罪 PSP 正版 UMD 汉化补丁 | Persona 2: Innocent Sin (PSP) Chinese Patch for Retail UMD
 
+> **《女神异闻录2：罪》（ペルソナ2 罪 / PERSONA 2 INNOCENT SIN）PSP 简体中文汉化补丁**
+> 让**正版日版 UMD 光盘**（ULJM-05759）直接显示中文：标题、剧情对话、设置菜单、
+> 鉴赏室、读档/存档对话框、取名确认框、地图帮助图例全部中文。
+>
+> **关键词 / Keywords**：P2IS 汉化、女神异闻录2 罪 汉化、PERSONA2 罪 中文、
+> PSP UMD 汉化补丁、正版光盘汉化、PSP 汉化插件、6.60 PRO-B10、ARK-4、
+> Chinese patch、translation patch、hanhua、PSP CFW plugin
+
+[![Release](https://img.shields.io/github/v/release/kaimeng114514/p2is-psp-chinese-umd-patch)](https://github.com/kaimeng114514/p2is-psp-chinese-umd-patch/releases)
+[![License](https://img.shields.io/badge/license-NonCommercial-red)](LICENSE)
+[![Pages](https://img.shields.io/badge/%E4%B8%BB%E9%A1%B5-Pages-orange)](https://kaimeng114514.github.io/p2is-psp-chinese-umd-patch/)
+
+> 项目主页（含截图与安装步骤）：<https://kaimeng114514.github.io/p2is-psp-chinese-umd-patch/>
+
 ## ⚠️ 免责声明
 
 - 本项目是**非盈利的同人爱好者项目**，仅供学习、研究与交流使用；与 ATLUS、SEGA、CRI 等公司及其关联方没有任何关系。
@@ -14,20 +28,6 @@
 - 使用本补丁即视为已阅读并同意以上声明。
 
 ---
-
-> **《女神异闻录2：罪》（ペルソナ2 罪 / PERSONA 2 INNOCENT SIN）PSP 简体中文汉化补丁**
-> 让**正版日版 UMD 光盘**（ULJM-05759）直接显示中文：标题、剧情对话、设置菜单、
-> 鉴赏室、读档/存档对话框、取名确认框、地图帮助图例全部中文。
->
-> **关键词 / Keywords**：P2IS 汉化、女神异闻录2 罪 汉化、PERSONA2 罪 中文、
-> PSP UMD 汉化补丁、正版光盘汉化、PSP 汉化插件、6.60 PRO-B10、ARK-4、
-> Chinese patch、translation patch、hanhua、PSP CFW plugin
-
-[![Release](https://img.shields.io/github/v/release/kaimeng114514/p2is-psp-chinese-umd-patch)](https://github.com/kaimeng114514/p2is-psp-chinese-umd-patch/releases)
-[![License](https://img.shields.io/badge/license-NonCommercial-red)](LICENSE)
-[![Pages](https://img.shields.io/badge/%E4%B8%BB%E9%A1%B5-Pages-orange)](https://kaimeng114514.github.io/p2is-psp-chinese-umd-patch/)
-
-> 项目主页（含截图与安装步骤）：<https://kaimeng114514.github.io/p2is-psp-chinese-umd-patch/>
 
 ## ✨ 汉化范围
 
