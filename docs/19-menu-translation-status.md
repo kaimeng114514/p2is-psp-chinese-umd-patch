@@ -3685,7 +3685,15 @@ A9VG「STAFF 后全黑+对话属正常」；PPSSPP 论坛某些 `.cso` 在结局
 - 另：之前的 slot0（12:45，莲华台駅/野外作业）已备份到 `C:\temp\ppst_backup\slot0_field.*`。
 - 注：此时 PPSSPP 的调试器 HTTP/WS 超时（56759 上多个 CLOSE_WAIT），可能被卡死状态阻塞。
 
+### 自然黑屏 savestate 离线分析（2026-12-18 下午，续52 之后）
+
+- binder 对象（`*(0x08CBBF20)`=0x08EB7880）中，+0x24 指向的字符串为
+  **`disc0:/PSP_GAME/USRDIR/pack/P2PT_ALL.cpk`**（CPK 来自 ISO，与改 ISO FileOffset 生效相符）。
+- 内存 TOC 行（BE 原始字节副本）位于 0x08EBCA00 附近（credit 行在 0xEBCA00），
+  字段与 CN CPK 一致（ID=3000）。
+- binder 结构暂未找到明确的 id→条目映射表（+0x40/+0x44/+0x64 等子结构均为空/小表）。
+
 ### 下一步
 
-- 用这份自然黑屏 savestate 继续（加载后调调试器/或离线分析）；
-- 读 0x8A69BD0 的匹配逻辑；找 3000 失败的真实原因。
+- 继续读 0x8A69BD0 的匹配逻辑 / binder 的查找结构，找 3000 失败的真实原因；
+- 可用自然黑屏 savestate 反复调试（无需重玩）。
