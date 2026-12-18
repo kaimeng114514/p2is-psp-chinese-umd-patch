@@ -3984,7 +3984,14 @@ A9VG「STAFF 后全黑+对话属正常」；PPSSPP 论坛某些 `.cso` 在结局
 - 把 CN 的 0x2E8 填成 0x2FEED650 → **仍 3**（无效）。
 - ISO 已恢复（TOC==CN CPK）。
 
+### 静态分析续 85：TOC 完整列 / 重叠 / ISO 目录（2026-12-18 下午）
+
+- TOC 的 credit 行完整 8 列（DirName/FileName/FileSize/ExtractSize/FileOffset/ID/UserString/CRC）：
+  CN/JP 除 FileOffset、CRC 外一致（UserString 都是 <NULL>）。
+- 两版 TOC 都没有文件区间重叠。
+- ISO 目录记录（P2PT_ALL.cpk）：LBA 0x85B6F、大小 253,613,232，与 CN CPK 一致。
+
 ### 下一步
 
-- 继续找 CN 版差异（剩余差异集中在 TOC 的 offset/size 及数据本身）。
+- 继续找 CN 版差异；剩余差异只剩 TOC 中其它行 / 数据。
 
