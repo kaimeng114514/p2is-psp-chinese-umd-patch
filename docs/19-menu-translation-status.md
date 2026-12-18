@@ -3737,6 +3737,13 @@ A9VG「STAFF 后全黑+对话属正常」；PPSSPP 论坛某些 `.cso` 在结局
 - ⇒ 传入 size 偏小时得 status=-1；size 正确时**只有 id 3000 得 status=3**。
 - 说明“id 3000 特殊”成立（此前 code-patch 法的结论经干净方法复核大致成立）。
 
+### 静态分析续 58：改 credit 行 ID 为 3100 的实验（2026-12-18 下午）
+
+- 把 ISO 里 credit 行 ID 3000→3100（其余不变），全新启动 + hijack 进片尾 + 断点覆盖 a0=3100/size=528960：
+  - **loader=3、status=0xFFFFFFFF(-1)**（不是 2，也与 3000 的 3 不同）。
+- 与“id 编号”假说不一致（且 fresh-boot+hijack 上下文可能不同），需再斟酌/复测。
+- ISO 已恢复（TOC == CN CPK）。
+
 ### 下一步
 
-- 找 id 3000 / credit.bin 这一条 TOC/数据有什么特殊；读 0x8A69B00 / 0x8A69520 的匹配实现。
+- 复核 3100/-1 的结果（是否上下文差异/瞬态）；继续找 credit 行真正特殊之处。
