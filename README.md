@@ -36,13 +36,11 @@
 | 标题画面 | <img src="docs/screenshots/title.png" width="260"> |
 | 剧情 / 对话 | <img src="docs/screenshots/story-dialogue.png" width="260"> |
 | 设置菜单（Config） | <img src="docs/screenshots/config.png" width="260"> |
-| 鉴赏室 | |
 | 读档 / 存档对话框 | <img src="docs/screenshots/save-load.png" width="260"> |
 | 取名确认框 | <img src="docs/screenshots/name-entry.png" width="260"> |
 | 地图帮助图例 | <img src="docs/screenshots/map-legend.png" width="260"> |
 | 教室 / 中庭 / 楼层切换 | |
 | **剧情/片头动画字幕** | <img src="docs/screenshots/opening-movie.png" width="260"> |
-| **鉴赏室动画** | |
 
 ## 🔧 安装（四步）
 
