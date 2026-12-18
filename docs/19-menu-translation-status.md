@@ -3673,7 +3673,19 @@ A9VG「STAFF 后全黑+对话属正常」；PPSSPP 论坛某些 `.cso` 在结局
 - 0x8A6A200 → **0x8A69BD0**（查找核心，细节尚未解出）。
 - ⇒ 查找路径已定位到 0x8A69BD0，但“id 如何匹配 TOC”还没读懂。
 
+### 自然流程复现（2026-12-18 下午，用户同意把实机存档拷到 PPSSPP 打通关）
+
+- 从实机记忆棒拷贝 `SAVEDATA/NPJH503290000`（P2PTUMI.SAV 21,356B）与 `NPJH50329SYSI` 到
+  PPSSPP memstick（哈希校验一致）。
+- 用户在 PPSSPP 里从存档继续打到片尾 → **同样黑屏**（自然流程，无任何 hack）。
+- 在黑屏画面用 F2 保存 savestate（slot0，12:49:40，9.1MB；截图全黑）→ 用 Node zstd 解压成功
+  （`offset = 0x800048 + (addr-0x08800000)`）后读内存：
+  - **state=6、loader=3、status=3、obj+0x9C=3、frame=0xEE0D**
+  - **与实机冻结态完全一致**。⇒ 自然流程也是同一状态，不是“强制进入”假象。
+- 另：之前的 slot0（12:45，莲华台駅/野外作业）已备份到 `C:\temp\ppst_backup\slot0_field.*`。
+- 注：此时 PPSSPP 的调试器 HTTP/WS 超时（56759 上多个 CLOSE_WAIT），可能被卡死状态阻塞。
+
 ### 下一步
 
-- 读 0x8A69BD0 的匹配逻辑；弄清 loader “成功”后数据去了哪；找 3000 失败的真实原因；
-- 实机侧需要用户启动游戏让 psplink 重连（目前 waiting for device）。
+- 用这份自然黑屏 savestate 继续（加载后调调试器/或离线分析）；
+- 读 0x8A69BD0 的匹配逻辑；找 3000 失败的真实原因。
