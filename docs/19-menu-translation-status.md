@@ -3794,6 +3794,19 @@ A9VG「STAFF 后全黑+对话属正常」；PPSSPP 论坛某些 `.cso` 在结局
   ⇒ 片尾初始化拿到的是这块缓冲区（出参）。
 - 之前往 buf+0x6BE5 写数据+强写 status=2 仍乱码 ⇒ 卡片使用的布局/偏移仍不对。
 
+### 关键对照：JP ISO 成功！（2026-12-18 下午）
+
+- 用 **JP ISO**（D:\ds工作区\p2umd\work\P2IS_JP.ISO）全新启动 + hijack 进 state 6：
+  **loader=0、status=2 → 成功！**
+- 而 CN ISO 同样流程是 loader=3、status=3。
+- 再把 CN ISO 的 credit 数据+CRC 换成 JP 的（全新启动）→ **仍 status=3**。
+- ⇒ 问题**不是数据、不是 CRC**；是 CN 版别的东西（EBOOT 改动 或 CPK header 差异）。
+- CPK header 对比：结构参数一致；但
+  - CN：EnabledPackedSize=EnabledDataSize=252,688,076（相等）
+  - JP：EnabledPackedSize=523,720,022 / EnabledDataSize=511,582,576（不等）
+  - TocCrc 不同（正常）
+- ISO 已恢复（TOC == CN CPK）。
+
 ### 下一步
 
-- 确认片尾如何使用 buf（布局/偏移）；动态追踪。
+- 对比 CN vs JP 的 EBOOT（加载/片尾路径）与 CPK header 字段；找出 CN 版特殊处。
