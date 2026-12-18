@@ -3862,6 +3862,17 @@ A9VG「STAFF 后全黑+对话属正常」；PPSSPP 论坛某些 `.cso` 在结局
   （端口在听、HTTP 无响应、CLOSE_WAIT；与之前自然黑屏时一样）——没能读到状态。
 - ISO 已恢复（TOC == CN CPK）。
 
+### 静态分析续 72：未压缩 credit 尝试（2026-12-18 下午）
+
+- CN CPK 内容区 slack 只有 3,346B（不够 528,960）。
+- ISO 中 CPK 之后有 ~254MB 空白（全零）。
+- 尝试 1：把解压后的 CN credit.bin 放到 CPK 之后（rel 0xF1DD800），改行 FileSize=FileSize=528,960
+  → **超出 CPK content 边界**（contentEnd 0xF1DD000）→ status=3。
+- 尝试 2：放进 CPK 内容区内（覆盖 ADDBIN 区域，offset 252,540,928，到内容区尾 1,071,104B 够）
+  改行 FileSize=ExtractSize=528,960、FileOffset → **仍 status=3**。
+- TocCrc 与 zlib crc32(TOC) 均不匹配（CN/JP 都是）——算法未知。
+- ISO 已恢复（TOC == CN CPK）。
+
 ### 下一步
 
-- 二分继续（这次换读取方式/先确认调试器状态）；分析 CN 数据流的可疑区域。
+- 继续找 CN CPK 中到底是哪一点导致失败（二分/穷举差异字段）。
