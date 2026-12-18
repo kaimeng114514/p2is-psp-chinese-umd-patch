@@ -3815,6 +3815,18 @@ A9VG「STAFF 后全黑+对话属正常」；PPSSPP 论坛某些 `.cso` 在结局
 - 结合续65：CN ISO 里换成 JP 数据+JP CRC 仍失败、JP ISO 成功 ⇒
   失败与 credit 数据/CRC 无关，**CN 版另有差异**（EBOOT 改动 或 CN CPK 的 header/结构）。
 
+### 静态分析续 67：整只 CPK 对调实验（2026-12-18 下午）
+
+- 把 **JP 整个 CPK** 写进 CN ISO 的 CPK 位置 → 全新启动 + hijack：
+  **loader=0、status=2 → 成功！**
+- ⇒ 问题在 **CN 的 CPK**（不是 EBOOT、不是 credit 数据/CRC）。
+- 已把 CN CPK 写回 ISO（恢复原状）。
+- CN CPK header：
+  - EnabledPackedSize=EnabledDataSize=252,688,076（≈sum(FileSize) 252,677,634 + 10,442）
+  - JP：EnabledPackedSize=523,720,022；EnabledDataSize=511,582,576 = sum(FileSize)+sum(ExtractSize) 精确相等
+  - ⇒ CN 的 header 数值不像正常算法（重打包工具可能算错）。
+
 ### 下一步
 
-- 对比 CN vs JP 的 EBOOT（重点在加载/片尾路径）或 CPK 结构字段，找 CN 版特殊处。
+- 查 CN CPK header 这些字段是否有影响（能否通过改 header 让加载成功）；
+- 或继续对比 CN/JP CPK 其它结构差异。
