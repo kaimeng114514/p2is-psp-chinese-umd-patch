@@ -29,29 +29,6 @@
 
 ---
 
-## ✨ 汉化范围
-
-| 内容 | 截图 |
-|---|---|
-| 标题画面 | <img src="docs/screenshots/title.png" width="260"> |
-| 剧情 / 对话 | <img src="docs/screenshots/story-dialogue.png" width="260"> |
-| 设置菜单（Config） | <img src="docs/screenshots/config.png" width="260"> |
-| 读档 / 存档对话框 | <img src="docs/screenshots/save-load.png" width="260"> |
-| 取名确认框 | <img src="docs/screenshots/name-entry.png" width="260"> |
-| 地图帮助图例 | <img src="docs/screenshots/map-legend.png" width="260"> |
-| **剧情/片头动画字幕** | <img src="docs/screenshots/opening-movie.png" width="260"> |
-
-## 🔧 安装（四步）
-
-1. `p2cn.prx` → `ms0:/seplugins/p2cn.prx`
-2. `P2PT_ALL.CPK` → `ms0:/P2CN/P2PT_ALL.CPK`（文件名不可改、页序不可重排）
-3. `movie/` 整个目录 → `ms0:/P2CN/movie/`（18 个中文动画；可省略；缺少的动画自动播原版）
-4. `GAME.TXT` → `ms0:/seplugins/GAME.TXT`（已有该文件时**追加**一行 `ms0:/seplugins/p2cn.prx 1`）
-
-然后插入 UMD，从光盘启动游戏。
-
-**环境要求**：PSP 自制系统（实测 6.60 PRO-B10 + Infinity）+ 正版日版 UMD（ULJM-05759）。
-
 ## 📌 致谢
 
 本汉化补丁是在**原汉化团队**已完成工作的基础上制作的：简体中文文本与汉化数据包
@@ -86,6 +63,29 @@
 工具：FFmpeg/libx264、pspsdk、psplink。
 
 使用前请先阅读原汉化组发布页的说明与使用约定；汉化文本版权归原汉化组所有。
+
+## ✨ 汉化范围
+
+| 内容 | 截图 |
+|---|---|
+| 标题画面 | <img src="docs/screenshots/title.png" width="260"> |
+| 剧情 / 对话 | <img src="docs/screenshots/story-dialogue.png" width="260"> |
+| 设置菜单（Config） | <img src="docs/screenshots/config.png" width="260"> |
+| 读档 / 存档对话框 | <img src="docs/screenshots/save-load.png" width="260"> |
+| 取名确认框 | <img src="docs/screenshots/name-entry.png" width="260"> |
+| 地图帮助图例 | <img src="docs/screenshots/map-legend.png" width="260"> |
+| **剧情/片头动画字幕** | <img src="docs/screenshots/opening-movie.png" width="260"> |
+
+## 🔧 安装（四步）
+
+1. `p2cn.prx` → `ms0:/seplugins/p2cn.prx`
+2. `P2PT_ALL.CPK` → `ms0:/P2CN/P2PT_ALL.CPK`（文件名不可改、页序不可重排）
+3. `movie/` 整个目录 → `ms0:/P2CN/movie/`（18 个中文动画；可省略；缺少的动画自动播原版）
+4. `GAME.TXT` → `ms0:/seplugins/GAME.TXT`（已有该文件时**追加**一行 `ms0:/seplugins/p2cn.prx 1`）
+
+然后插入 UMD，从光盘启动游戏。
+
+**环境要求**：PSP 自制系统（实测 6.60 PRO-B10 + Infinity）+ 正版日版 UMD（ULJM-05759）。
 
 ## 🛠️ 技术原理（简述）
 
