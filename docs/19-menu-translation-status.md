@@ -3631,7 +3631,17 @@ A9VG「STAFF 后全黑+对话属正常」；PPSSPP 论坛某些 `.cso` 在结局
 - 已恢复：branch 行 ID = 6001。
 - 待解：TOC 的“真正来源”（内存里的那份是从哪来的？是否不是 ISO 的 CPK？）。
 
+### 静态分析续 47：ISO 树与 TOC 来源检查（2026-12-18 中午）
+
+- ISO 全树里有 `PSP_GAME/INSDIR/I020.DAT`（253,748,896 B），但采样发现**全零**、
+  无 P2PT/CRILAYLA/@UTF 签名 ⇒ 无关。
+- PPSSPP 的 SAVEDATA 只有 NPJH50329SYSI（无 INST 安装数据）。
+- 新生启动 dump 24MB：按 LE 行模式找不到 TOC 行（title 阶段 binder/CPK 还没打开）。
+- 矛盾点：改 advcg 行 **FileOffset=0 → 加载失败**（说明 ISO TOC 被用了），
+  但改 **ID 列 / FileName 字符串** 后加载 6001 仍成功 —— 尚无法解释。
+- ISO 已完整恢复（TOC 与 CN CPK 字节一致）。
+
 ### 下一步
 
 - 弄清 loader “成功”到底把数据放哪/是否真的写入了；
-- 查 TOC/ID 的真正来源；继续找 3000 失败的真实原因。
+- 解开“FileOffset 生效、ID/名字不生效”的矛盾；继续找 3000 失败的真实原因。
