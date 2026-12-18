@@ -4120,7 +4120,18 @@ A9VG「STAFF 后全黑+对话属正常」；PPSSPP 论坛某些 `.cso` 在结局
   ⇒ 未压缩路径本来就不显示文字，没法用它判断内容对错。
 - ISO 已恢复（TOC==CN CPK）。
 
+### 静态分析续 101：CriCodecs decode_payload 确认内容语义（2026-12-18 下午）
+
+- 读到 CriCodecs 的 decode_payload：
+  - 输出 = **prefix(256) + body(decompressed_body_size)**，合计 = ExtractSize；
+  - write_index 从 output.size()-1 降到 256；back-ref 必须在 [256, size) 内。
+- ⇒ **“正确内容”= prefix+body（头 `12710064e2…`）**；
+  我们一直用的 `credit.bin`（头 `0909097b…`，由 cpk_toc 以 decomp=ExtractSize 解出）**是错的**（偏移 256）。
+- ISO 已恢复（TOC==CN CPK）。
+- 待办：用这个正确语义重新审视 CN/JP 内容，并考虑移植 CriCodecs 的压缩器（自带 roundtrip 校验）。
+
 ### 下一步
 
-- 确定“正确内容”（body 语义）到底是哪种；再看 CN 压缩流被拒是否另有原因。
+- 按正确语义重算 CN/JP 内容并对比；
+- 移植 CriCodecs 的 compress（encode_body）来做合规重压缩。
 
