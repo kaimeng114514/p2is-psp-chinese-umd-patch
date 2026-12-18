@@ -14,17 +14,6 @@
 
 > 项目主页（含截图与安装步骤）：<https://kaimeng114514.github.io/p2is-psp-chinese-umd-patch/>
 
-## 📥 下载
-
-**最新发布版（v1.4）**：
-[GitHub Releases](https://github.com/kaimeng114514/p2is-psp-chinese-umd-patch/releases/tag/v1.4)
-→ `P2IS_CN_v1.4.zip`（约 387 MB，解压后约 509 MB）
-
-包内：`p2cn.prx`（插件 v319）、`P2PT_ALL.CPK`（汉化数据包）、`movie/`（18 个中文动画）、
-`README.txt`、`SHA256SUMS.txt`
-
-> v1.3 / v1.2 / v1.1 / v1.0 仍可在 Releases 页面下载。
-
 ## ✨ 汉化范围
 
 | 内容 | 状态 | 截图 |
