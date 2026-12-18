@@ -39,7 +39,6 @@
 | 读档 / 存档对话框 | <img src="docs/screenshots/save-load.png" width="260"> |
 | 取名确认框 | <img src="docs/screenshots/name-entry.png" width="260"> |
 | 地图帮助图例 | <img src="docs/screenshots/map-legend.png" width="260"> |
-| 教室 / 中庭 / 楼层切换 | |
 | **剧情/片头动画字幕** | <img src="docs/screenshots/opening-movie.png" width="260"> |
 
 ## 🔧 安装（四步）
