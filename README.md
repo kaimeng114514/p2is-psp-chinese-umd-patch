@@ -16,18 +16,18 @@
 
 ## ✨ 汉化范围
 
-| 内容 | 状态 | 截图 |
-|---|---|---|
-| 标题画面 | ✅ 中文 | <img src="docs/screenshots/title.png" width="260"> |
-| 剧情 / 对话 | ✅ 中文，字形正确 | <img src="docs/screenshots/story-dialogue.png" width="260"> |
-| 设置菜单（Config） | ✅ 全中文 | <img src="docs/screenshots/config.png" width="260"> |
-| 鉴赏室 | ✅ 全中文 | |
-| 读档 / 存档对话框 | ✅ 中文 | <img src="docs/screenshots/save-load.png" width="260"> |
-| 取名确认框 | ✅ 是 / 否 | <img src="docs/screenshots/name-entry.png" width="260"> |
-| 地图帮助图例 | ✅ 全中文 | <img src="docs/screenshots/map-legend.png" width="260"> |
-| 教室 / 中庭 / 楼层切换 | ✅ 正常 | |
-| **剧情/片头动画字幕** | ✅ 中文（18 个动画；F0152 无字幕，播原版） | <img src="docs/screenshots/opening-movie.png" width="260"> |
-| **鉴赏室动画** | ✅ 中文（v1.1） | |
+| 内容 | 截图 |
+|---|---|
+| 标题画面 | <img src="docs/screenshots/title.png" width="260"> |
+| 剧情 / 对话 | <img src="docs/screenshots/story-dialogue.png" width="260"> |
+| 设置菜单（Config） | <img src="docs/screenshots/config.png" width="260"> |
+| 鉴赏室 | |
+| 读档 / 存档对话框 | <img src="docs/screenshots/save-load.png" width="260"> |
+| 取名确认框 | <img src="docs/screenshots/name-entry.png" width="260"> |
+| 地图帮助图例 | <img src="docs/screenshots/map-legend.png" width="260"> |
+| 教室 / 中庭 / 楼层切换 | |
+| **剧情/片头动画字幕** | <img src="docs/screenshots/opening-movie.png" width="260"> |
+| **鉴赏室动画** | |
 
 ## 🔧 安装（四步）
 
