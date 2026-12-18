@@ -3873,6 +3873,12 @@ A9VG「STAFF 后全黑+对话属正常」；PPSSPP 论坛某些 `.cso` 在结局
 - TocCrc 与 zlib crc32(TOC) 均不匹配（CN/JP 都是）——算法未知。
 - ISO 已恢复（TOC == CN CPK）。
 
+### 静态分析续 73：改 CPK header Enabled 字段（2026-12-18 下午）
+
+- 把 CN CPK 头部 EnabledPackedSize/EnabledDataSize（252,688,076×2）改成 JP 的值
+  （523,720,022 / 511,582,576）→ **仍 status=3**（无帮助）。
+- ISO 已恢复（TOC == CN CPK）。
+
 ### 下一步
 
-- 继续找 CN CPK 中到底是哪一点导致失败（二分/穷举差异字段）。
+- 继续找 CN CPK 中导致失败的具体差异；或换一种思路（例如对比 binder/查找结果）。
