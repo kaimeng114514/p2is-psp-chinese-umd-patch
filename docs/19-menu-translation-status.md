@@ -3574,7 +3574,22 @@ A9VG「STAFF 后全黑+对话属正常」；PPSSPP 论坛某些 `.cso` 在结局
 - 测试用 ISO 已恢复回 CN 原始数据与 CRC；JP 数据/CRC 临时改动均已还原。
 - 排除假设：内存不足、CRC 校验、大压缩流、数据内容。
 
-### 下一步：查 id 3000 / credit.bin 有什么特殊
+### 静态分析续 42：3xxx 号段整体失败（2026-12-18 中午）
 
-- 代码里没有对 3000 立即数的比较（grep 无）。
-- 待查：id→binder/流设置表、credit 专用加载路径、CPK 条目属性。
+- ISO 中只有 `PSP_GAME/USRDIR/pack/P2PT_ALL.cpk` 一个 CPK（CN 版，0x42DB7800）；
+- TOC 行结构（big-endian 字段）：0xA24 FileSize、0xA28 ExtractSize、0xA2C、0xA30 FileOffset、
+  0xA34 ID、0xA38 CRC（credit 行）；branch 行同布局在 0x8d4。
+- 实验：
+  | 实验 | 结果 |
+  |---|---|
+  | credit 行元数据→branch 的（保持 ID 3000） | status=3 |
+  | 非法 id 9999（数据任意） | status=3（通用失败） |
+  | branch 行 ID→3000（数据 branch） | 加载 3000 → status=3 |
+  | branch 行 ID→3001 | 加载 3001 → status=3 |
+- ⇒ **3xxx 号段（3000/3001）的加载整体失败**，不是 credit.bin 数据/行元数据的问题。
+- 模块二进制里没有 3000 常量（0 处）。
+- ISO 已恢复：branch 行 ID 6001；credit 行原始值（0x0001a36c 0x00081240 0 0x0905e000 0xBB8 0x818973b3）。
+
+### 下一步：3xxx 号段为何特殊
+
+- 猜测：3xxx 可能映射到另一个 binder/pack 或特殊加载路径（需查 id→binder 的映射逻辑/数据）。
