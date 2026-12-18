@@ -4,9 +4,9 @@
 > 让**正版日版 UMD 光盘**（ULJM-05759）直接显示中文：标题、剧情对话、设置菜单、
 > 鉴赏室、读档/存档对话框、取名确认框、地图帮助图例全部中文。
 >
-> **关键词 / Keywords**：P2IS 汉化、女神异闻录2 罪 汉化、PERSONA2 罪 中文、
-> PSP UMD 汉化补丁、正版光盘汉化、PSP 汉化插件、6.60 PRO-B10、ARK-4、
-> Chinese patch、translation patch、hanhua、PSP CFW plugin
+> **⚠️ 实验性项目**：本汉化补丁只在 **PSP-3000 + 破解系统 6.60 PRO-B10** 环境下
+> 完整通关运行测试过。考虑到 PSP 型号和破解系统版本众多，不保证每一位玩家的机器
+> 100% 可用，因此本项目仍标注为**实验性**。
 
 [![Release](https://img.shields.io/github/v/release/kaimeng114514/p2is-psp-chinese-umd-patch)](https://github.com/kaimeng114514/p2is-psp-chinese-umd-patch/releases)
 [![License](https://img.shields.io/badge/license-NonCommercial-red)](LICENSE)
