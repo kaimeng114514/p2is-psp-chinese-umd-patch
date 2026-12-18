@@ -3559,7 +3559,22 @@ A9VG「STAFF 后全黑+对话属正常」；PPSSPP 论坛某些 `.cso` 在结局
   - 冻结转储里这两个指针都是 0；若 0x8A738FC 的 `jalr v1` 真在加载路径上执行，会跳 0 —
     可能该分支当时未走到，或地址推算需再核。
 
-### 下一步（等待实机重连）
+### 静态分析续 41：PPSSPP 对照矩阵（2026-12-18 中午）
 
-- 用户已重启 PSP（reset）；usbhostfs 仍在 “waiting for device”，需用户从 XMB 启动游戏加载 psplink。
-- 重连后：验证内存假设（释放 ring / 测试大文件加载）、确认 credit.bin 失败原因。
+| 目标 | 大小 | 结果 |
+|---|---|---|
+| advcg.bin (17) | 3,760 | status=2 ✅ |
+| branch.bin (6001) | 526,336（未压缩） | status=2 ✅ |
+| cm_menu.bin (4) | 582,384（压缩后 74,810） | status=2 ✅ |
+| credit.bin (3000) | 528,960 | status=3 ❌ |
+| credit + JP 数据 | 同 | status=3 ❌ |
+| credit + JP 数据 + JP CRC | 同 | status=3 ❌ |
+
+- ⇒ 失败与 **数据/CRC/大小/是否压缩** 都无关；是 **credit.bin（id 3000）这一条本身** 的问题。
+- 测试用 ISO 已恢复回 CN 原始数据与 CRC；JP 数据/CRC 临时改动均已还原。
+- 排除假设：内存不足、CRC 校验、大压缩流、数据内容。
+
+### 下一步：查 id 3000 / credit.bin 有什么特殊
+
+- 代码里没有对 3000 立即数的比较（grep 无）。
+- 待查：id→binder/流设置表、credit 专用加载路径、CPK 条目属性。
