@@ -4159,7 +4159,19 @@ A9VG「STAFF 后全黑+对话属正常」；PPSSPP 论坛某些 `.cso` 在结局
 - 用 LSB-first 写完整解码器（body=528,704）：仍在某处越界（bytearray index out of range）。
 - ⇒ 比特序/边界语义仍未定；参考实现之间互相矛盾。
 
+### 静态分析续 105：把游戏当 oracle（2026-12-18 下午）
+
+- 组合测试：
+  - CriCodecs 编码器 + 内容 b（prefix+body/12710064…）→ status=3
+  - KenTse 编码器 + 内容 b → status=3
+  （之前：KenTse+内容 a → 3；CriCodecs+内容 b → 3）
+- ⇒ 我做的重压缩流都未被 CRI 接受，无论编码器/内容。
+- 说明“CPK 压缩条目如何存放”与“CRILAYLA 比特流”这两层里至少有一层我是错的
+  （例如：payload 的字节序/对齐、FileSize 语义、或真正的内容层次）。
+- ISO 已恢复（TOC==CN CPK）。
+
 ### 下一步
 
-- 找到 CriPakTools 的 get_next_bits 真实实现（可能在别的文件）来定比特序。
+- 从原始 JP 流的“结构”反推正确布局：例如看 stream 的末尾/开头是否与 payload 对齐；
+- 或找能正常工作的 CPK 打包器（CriPakTools-mod 的打包代码）看它的写出方式。
 
