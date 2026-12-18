@@ -4150,7 +4150,16 @@ A9VG「STAFF 后全黑+对话属正常」；PPSSPP 论坛某些 `.cso` 在结局
   cpk_toc 因 buffer 更大 + 不检查而“恰好”读零填过。
 - ⇒ **prefix 位置 / output 大小 / 停止边界**的语义仍未校准；这是重压缩能否被 CRI 接受的关键。
 
+### 静态分析续 104：比特序的疑点（2026-12-18 下午）
+
+- 两个读取器（cpk_toc 批读 / 逐字节）在 JP 流上给出一致的 token：lit 204、match off 3305…。
+- 但 CriPakTools 的 `DecompressCRILAYLA`（无边界检查）按此会立即越界 → 说明该读取顺序可能不对。
+- 试“字节内 LSB-first”变体：token 序列变成 lit 179/214/250/195 → match off 619 …
+  （开头 4 个字面量后才出现匹配，offset 在范围内，看起来合理）。
+- 用 LSB-first 写完整解码器（body=528,704）：仍在某处越界（bytearray index out of range）。
+- ⇒ 比特序/边界语义仍未定；参考实现之间互相矛盾。
+
 ### 下一步
 
-- 继续校准解码语义（或许要看 CRI 的实际解码器行为/或其它参考实现）。
+- 找到 CriPakTools 的 get_next_bits 真实实现（可能在别的文件）来定比特序。
 
