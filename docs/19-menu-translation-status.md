@@ -3665,7 +3665,15 @@ A9VG「STAFF 后全黑+对话属正常」；PPSSPP 论坛某些 `.cso` 在结局
 - `datapack.bin`（ISO 内 75,440B）开头为 `MIG.00.1PSP`、随即二进制数据 ⇒ 不是 id 表。
 - ISO 已恢复（TOC == CN CPK）。
 
+### 静态分析续 51：id 查找链（2026-12-18 下午）
+
+- 0x8A73DBC（load 入口）：`move a3,a2; andi a3,0xffff`（id）→ 调 0x8A742AC（加锁）→ 0x8A744CC；
+- 0x8A744CC：id 存到 loader+208；调 **0x8A6B4A0(binder, id, &out1, &out2)**；
+- 0x8A6B4A0 → **0x8A6A200**(binder, id …)：`id&0xffff` 放入结构体 +8；
+- 0x8A6A200 → **0x8A69BD0**（查找核心，细节尚未解出）。
+- ⇒ 查找路径已定位到 0x8A69BD0，但“id 如何匹配 TOC”还没读懂。
+
 ### 下一步
 
-- 找 CRI 的“id”真正匹配什么（另一张表/哈希/索引）；
-- 弄清 loader “成功”后数据去了哪；继续找 3000 失败的真实原因。
+- 读 0x8A69BD0 的匹配逻辑；弄清 loader “成功”后数据去了哪；找 3000 失败的真实原因；
+- 实机侧需要用户启动游戏让 psplink 重连（目前 waiting for device）。
